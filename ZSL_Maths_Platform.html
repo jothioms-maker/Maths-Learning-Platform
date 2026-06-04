@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZSL Maths — 52-Week Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #171717;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --border2: #333;
+    --text: #e8e4dc;
+    --text2: #a09890;
+    --text3: #5a5450;
+    --matrix: #1a7a5e;
+    --matrix-l: #2aaa84;
+    --matrix-bg: #0d2a22;
+    --logic: #4a3fa0;
+    --logic-l: #7a72e0;
+    --logic-bg: #1a1830;
+    --set: #8a5a10;
+    --set-l: #d4900a;
+    --set-bg: #2a1e08;
+    --graph: #8a2a1a;
+    --graph-l: #d4502a;
+    --graph-bg: #2a1008;
+    --linear: #1a4a8a;
+    --linear-l: #4a8ad4;
+    --linear-bg: #0a1828;
+    --q1: #1a7a5e;
+    --q2: #8a6010;
+    --q3: #8a2020;
+    --gold: #c8a84a;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 280px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  #sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .brand span {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 14px;
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--matrix-l), var(--logic-l));
+    border-radius: 4px;
+    transition: width .5s ease;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 5px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Topic sections in sidebar */
+  .topic-section { padding: 8px 0; }
+
+  .topic-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 8px 20px 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .week-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 20px;
+    cursor: pointer;
+    transition: background .15s;
+    border-left: 2px solid transparent;
+    font-size: 12px;
+    color: var(--text2);
+    user-select: none;
+  }
+
+  .week-item:hover { background: var(--surface2); color: var(--text); }
+  .week-item.active { background: var(--surface2); color: var(--text); border-left-color: var(--gold); }
+  .week-item.locked { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+  .week-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 28px;
+  }
+
+  .week-title { flex: 1; line-height: 1.4; }
+
+  .week-status {
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* ── Main ── */
+  #main {
+    margin-left: 280px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #topbar {
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 50;
+  }
+
+  .week-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .week-heading span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    display: block;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+
+  .topic-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .btn {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: .02em;
+  }
+
+  .btn-complete {
+    background: var(--gold);
+    color: #1a1200;
+  }
+
+  .btn-complete:hover { background: #e0c060; }
+
+  .btn-completed {
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border2);
+    cursor: default;
+  }
+
+  .btn-nav {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+
+  .btn-nav:hover { background: var(--border); color: var(--text); }
+  .btn-nav:disabled { opacity: .3; cursor: not-allowed; }
+
+  /* ── Content area ── */
+  #content {
+    padding: 40px;
+    max-width: 860px;
+  }
+
+  /* Real-life anchor */
+  .rl-card {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    border-left: 3px solid var(--gold);
+    background: #1a1600;
+  }
+
+  .rl-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .rl-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text2);
+  }
+
+  /* Topic explanation */
+  .explanation-card {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .explanation-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text2);
+  }
+
+  .explanation-text strong { color: var(--text); font-weight: 600; }
+
+  /* Worked example */
+  .example-card {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .example-step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 24px;
+    padding-top: 2px;
+  }
+
+  .step-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text2);
+  }
+
+  .step-text strong { color: var(--text); }
+
+  /* Questions */
+  .questions-wrap { display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; }
+
+  .q-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .q-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .q-title {
+    font-size: 11px;
+    color: rgba(255,255,255,.5);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .q-body {
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .q-card.q1 .q-header { background: var(--matrix-bg); }
+  .q-card.q1 .q-badge { background: var(--matrix); color: #9fead4; }
+  .q-card.q2 .q-header { background: var(--set-bg); }
+  .q-card.q2 .q-badge { background: var(--set); color: #f5d080; }
+  .q-card.q3 .q-header { background: var(--graph-bg); }
+  .q-card.q3 .q-badge { background: var(--graph); color: #f5b0a0; }
+
+  /* Facilitator note */
+  .note-card {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 32px;
+    background: var(--logic-bg);
+    border: 1px solid #2a2850;
+  }
+
+  .note-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--logic-l);
+    margin-bottom: 8px;
+  }
+
+  .note-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #a0a0d0;
+  }
+
+  /* Nav footer */
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+
+  .nav-pos {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: .08em;
+  }
+
+  /* Empty/locked state */
+  .locked-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .locked-icon { font-size: 48px; opacity: .3; }
+
+  .locked-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text2);
+  }
+
+  .locked-sub { font-size: 13px; color: var(--text3); max-width: 320px; line-height: 1.6; }
+
+  /* Completion banner */
+  .completed-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #0a2010;
+    border: 1px solid #1a5030;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #60c090;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="brand">
+      ZSL Maths
+      <span>52-week learning platform</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="prog-label">0 / 52 weeks completed</div>
+  </div>
+  <div id="week-list"></div>
+</nav>
+
+<div id="main">
+  <div id="topbar">
+    <div class="week-heading" id="topbar-title">
+      <span id="topbar-wk">Week 1</span>
+      <span id="topbar-main-title">Loading...</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topic-pill" id="topic-pill">Matrices</span>
+      <button class="btn btn-nav" id="btn-prev" onclick="navigate(-1)">← Prev</button>
+      <button class="btn btn-nav" id="btn-next" onclick="navigate(1)">Next →</button>
+      <button class="btn btn-complete" id="btn-complete" onclick="markComplete()">Mark Complete</button>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="nav-footer">
+    <span class="nav-pos" id="nav-pos">Week 1 of 52</span>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-nav" onclick="navigate(-1)">← Previous week</button>
+      <button class="btn btn-nav" onclick="navigate(1)">Next week →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const TOPICS = {
+  Matrices:      { color: '#2aaa84', bg: '#0d2a22', weeks: [1,10] },
+  Logic:         { color: '#7a72e0', bg: '#1a1830', weeks: [11,20] },
+  'Set Theory':  { color: '#d4900a', bg: '#2a1e08', weeks: [21,30] },
+  'Graph Theory':{ color: '#d4502a', bg: '#2a1008', weeks: [31,42] },
+  'Linear Algebra':{ color: '#4a8ad4', bg: '#0a1828', weeks: [43,52] },
+};
+
+const WEEKS = [
+  {w:1,t:"Matrices",title:"What is a matrix? Reading and writing grids",
+   rl:"A bus timetable, a cricket scorecard, a price list — all are matrices. Students read and extract information before writing one.",
+   exp:"A <strong>matrix</strong> is a rectangular grid of numbers arranged in rows and columns. We describe its size as rows × columns — so a 3×4 matrix has 3 rows and 4 columns. Each entry is identified by its position (row, column). Entry (2,3) means row 2, column 3.<br><br>Matrices are useful whenever data has two dimensions — time and place, product and branch, student and subject. The grid structure lets you read, compare, and calculate across both dimensions at once.",
+   ex:[
+     {s:"1",t:"A cinema has 2 rows and 3 seats. Seats occupied: Row 1 — seats 1 and 3. Row 2 — all seats."},
+     {s:"2",t:"Write as a matrix: Row 1 → [1, 0, 1]. Row 2 → [1, 1, 1]. Result: [[1,0,1],[1,1,1]]"},
+     {s:"3",t:"Entry (1,2) = 0 means seat 2 in row 1 is empty. Entry (2,3) = 1 means seat 3 in row 2 is occupied."},
+   ],
+   q1:"A cinema has 3 rows and 4 seats per row. Write a matrix where entry (i,j) = 1 if seat j in row i is occupied, 0 if empty. Use this seating: Row 1 — seats 1,3 occupied; Row 2 — all occupied; Row 3 — seat 2 occupied.",
+   q2:"Two students record daily temperatures (°C) for 3 cities over 2 days. Student A's data: Delhi 38,40 / Mumbai 32,31 / Chennai 35,36. Write this as a 3×2 matrix. What does entry (2,1) represent? What would a 2×3 version look like?",
+   q3:"A shop sells 3 products across 4 branches. Design a matrix to represent this. Now add a second matrix for the following week's sales. If Branch 2 sold twice as much in week 3 as in week 1, how would you represent week 3 using your original matrix?",
+   note:"Spend 5 min on the real-life anchor before questions. Students who finish Q1 quickly tend to jump to numbers — push them to explain in words what each entry means. Q3's doubling question reveals whether students understand scalar multiplication intuitively before it is formally taught."},
+
+  {w:2,t:"Matrices",title:"Rows, columns, and what position means",
+   rl:"A seating chart in a classroom. A spreadsheet of student marks. Row and column position carries meaning — swapping them changes the meaning.",
+   exp:"In a matrix, <strong>rows</strong> typically represent one category (students, products, cities) and <strong>columns</strong> represent another (subjects, branches, days). The position of an entry tells you exactly which combination it belongs to.<br><br>Swapping rows means swapping two entire categories — like reordering students in a mark sheet. Swapping columns means reordering subjects. The numbers don't change, but their meaning does.",
+   ex:[
+     {s:"1",t:"Mark sheet: 3 students (rows), 2 subjects (cols). M = [[78,85],[60,72],[90,88]]"},
+     {s:"2",t:"Entry (2,1) = 60 → Student 2's mark in Subject 1. Entry (3,2) = 88 → Student 3's mark in Subject 2."},
+     {s:"3",t:"Swap rows 1 and 2: student order changes. Swap cols 1 and 2: subject order changes. Numbers unchanged, meaning shifted."},
+   ],
+   q1:"A 4×3 matrix represents marks of 4 students in 3 subjects. Write a matrix where student 2 scored 78,85,90 and student 4 scored 60,72,55. What is entry (3,2)? Which student scored highest overall?",
+   q2:"If you swap row 1 and row 2 of your matrix, what changes? What stays the same? Now swap column 1 and column 2 — what does that mean in terms of the real scenario?",
+   q3:"A distance matrix D has entry (i,j) = distance from city i to city j. Write a 4×4 matrix with realistic values. What must always be true about entry (i,i)? Is D(i,j) always equal to D(j,i)?",
+   note:"The medium question is most important this week. Force the explanation: 'You haven't swapped numbers — you've swapped students. What does that mean?' Q3 plants the idea of symmetric matrices without naming it."},
+
+  {w:3,t:"Matrices",title:"Adding matrices — combining two tables of data",
+   rl:"A shop records Monday sales and Tuesday sales as separate grids. Adding them gives total sales for two days.",
+   exp:"Two matrices can be <strong>added</strong> if and only if they have the same dimensions. You simply add corresponding entries: (A+B)[i][j] = A[i][j] + B[i][j].<br><br>This means you're combining two tables that track the same categories. Adding a 3×2 Monday sales matrix to a 3×2 Tuesday sales matrix gives a 3×2 total. You cannot add matrices of different sizes — that would be like adding apples to oranges.",
+   ex:[
+     {s:"1",t:"Monday: M = [[5,3],[8,2]]. Tuesday: T = [[4,6],[3,7]]"},
+     {s:"2",t:"M + T = [[5+4, 3+6],[8+3, 2+7]] = [[9,9],[11,9]]"},
+     {s:"3",t:"Entry (1,1) = 9 means Branch 1 sold 9 units of Product 1 over 2 days."},
+   ],
+   q1:"Matrix A = [[12,5],[8,14],[3,9]] and B = [[7,11],[6,3],[10,2]] represent Monday and Tuesday sales. Find A+B. What does entry (2,1) of A+B mean?",
+   q2:"Term 1: [[45,60],[72,55],[88,90]]. Term 2: [[50,65],[68,70],[82,95]]. Add them. Which student improved most overall? Can you tell from the matrix alone?",
+   q3:"You have 4 weekly sales matrices W1,W2,W3,W4. Express total monthly sales. If a 5% GST must be added to all entries of the monthly total, write the resulting matrix. Why can you NOT add matrices of different sizes — give a real-world reason.",
+   note:"Q3's GST part is scalar multiplication previewed naturally — do not name it. The 'why can't you add different sizes' is the most important: 'the rule says so' is a wrong answer; 'you can't add apples to oranges' is right."},
+
+  {w:4,t:"Matrices",title:"Scalar multiplication — scaling all values",
+   rl:"A recipe matrix scaled for 3× the guests. A salary matrix where everyone gets a 10% raise.",
+   exp:"<strong>Scalar multiplication</strong> means multiplying every entry of a matrix by a single number (the scalar). If k is a scalar and A is a matrix, then (kA)[i][j] = k × A[i][j].<br><br>This is useful when all values in a table change by the same factor — a uniform price increase, a percentage raise, converting units. The structure of the matrix stays the same; only the magnitude changes.",
+   ex:[
+     {s:"1",t:"Salary matrix S = [[20000,15000],[30000,25000]]"},
+     {s:"2",t:"10% raise → multiply by 1.10: 1.10 × S = [[22000,16500],[33000,27500]]"},
+     {s:"3",t:"Each entry scaled by the same factor. The relative structure (who earns more) is unchanged."},
+   ],
+   q1:"S = [[25000,18000],[32000,27000],[45000,38000]]. The company gives a ₹2000 raise to everyone. Write the new matrix. Is this scalar multiplication? Why or why not?",
+   q2:"Now the company gives a 12% raise. Compute 1.12 × S. Which employee benefits most in absolute terms? Which benefits most in percentage terms?",
+   q3:"A cost matrix C represents fuel costs. Prices rise 8% in month 1 and 5% more in month 2 (compounded). Write the month 2 matrix in terms of C. If instead prices fell 8% then rose 5%, is the result the same?",
+   note:"Q3's compounding reveals whether students understand that 1.08 × 1.05 ≠ 1.13. Do not correct early — let students compute both and compare. Ask: 'What single multiplier gives the same result as 8% up then 5% up?'"},
+
+  {w:5,t:"Matrices",title:"Transpose — flipping rows and columns",
+   rl:"A distance table from city A to city B. Transposing gives distances from B to A. A mark sheet transposed becomes a subject sheet.",
+   exp:"The <strong>transpose</strong> of a matrix A, written Aᵀ, is formed by flipping rows and columns: Aᵀ[i][j] = A[j][i]. A 3×4 matrix becomes a 4×3 matrix after transposing.<br><br>Transposing is useful when you want to switch your perspective — from 'students in rows' to 'subjects in rows.' A <strong>symmetric</strong> matrix equals its own transpose (A = Aᵀ), which often appears in distance and relationship data.",
+   ex:[
+     {s:"1",t:"M = [[3,7,2],[8,1,5]]. Dimensions: 2×3"},
+     {s:"2",t:"Mᵀ: flip rows and columns → [[3,8],[7,1],[2,5]]. Dimensions: 3×2"},
+     {s:"3",t:"Entry (1,2) of M = 7 becomes entry (2,1) of Mᵀ = 7. The data is the same, perspective flipped."},
+   ],
+   q1:"Write the transpose of M = [[3,7,2],[8,1,5]]. What are the dimensions of M and its transpose? If M is 3×4, what are the dimensions of Mᵀ?",
+   q2:"A mark sheet has 4 students (rows) and 3 subjects (columns). After transposing, what do rows and columns represent? Write a real question easier to answer from the transposed version.",
+   q3:"A matrix A is symmetric if A = Aᵀ. Can a non-square matrix ever be symmetric? Construct a 3×3 symmetric matrix representing something real. Is A + Aᵀ always symmetric? Test with two examples.",
+   note:"Q3's last part — A + Aᵀ is always symmetric — is a beautiful result students can discover themselves. Do not state it. Ask: 'What do you notice?' after they compute."},
+
+  {w:6,t:"Matrices",title:"Matrix multiplication — the big idea",
+   rl:"3 products, 2 warehouses, 4 shops. One matrix gives warehouse stock; another gives shop demand. Multiplying gives total supply needed.",
+   exp:"<strong>Matrix multiplication</strong> is not entry-by-entry — it is row-by-column. Entry (i,j) of AB is the dot product of row i of A with column j of B.<br><br>For this to work, the number of columns in A must equal the number of rows in B. If A is m×n and B is n×p, then AB is m×p. Each entry of the result combines information from an entire row and an entire column.",
+   ex:[
+     {s:"1",t:"A = [[2,1],[3,4]], B = [[5,2],[1,3]]"},
+     {s:"2",t:"AB[1][1] = (2×5)+(1×1) = 11. AB[1][2] = (2×2)+(1×3) = 7"},
+     {s:"3",t:"AB[2][1] = (3×5)+(4×1) = 19. AB[2][2] = (3×2)+(4×3) = 18. Result: [[11,7],[19,18]]"},
+   ],
+   q1:"Multiply A = [[2,3],[1,4]] by B = [[5,1],[2,3]]. Show every step. Label which row and column produced each entry of AB.",
+   q2:"Factory makes 2 products using 3 raw materials. R (2×3) gives units of material per product. C (3×1) gives cost per unit. What does R×C give? Compute for R = [[4,2,1],[3,5,2]] and C = [[10],[15],[8]].",
+   q3:"Three shops sell 2 products. Q (3×2) gives quantities sold. P (2×1) gives prices. Compute total revenue per shop using Q×P. If prices change next month, which matrix changes and which stays the same?",
+   note:"Matrix multiplication is the hardest concept in the Matrices unit. Budget the full 33 minutes. The medium question is most important — students must see the result has a real meaning before they can understand the row×column rule."},
+
+  {w:7,t:"Matrices",title:"Why matrix multiplication is not commutative",
+   rl:"'Put on socks then shoes' ≠ 'Put on shoes then socks.' Order matters in real processes — and in matrix multiplication.",
+   exp:"For numbers, a × b = b × a always. For matrices, <strong>AB ≠ BA in general</strong>. This is because the row-by-column rule depends on which matrix is on the left and which is on the right.<br><br>Sometimes AB and BA aren't even the same size. Even when they are the same size, the entries are usually different. This is not a flaw — it reflects the fact that real operations (rotations, transformations, steps in a process) are order-dependent.",
+   ex:[
+     {s:"1",t:"A = [[1,0],[0,2]], B = [[3,1],[0,1]]"},
+     {s:"2",t:"AB = [[3,1],[0,2]]. BA = [[3,2],[0,2]]. AB ≠ BA"},
+     {s:"3",t:"Real meaning: applying transformation A then B gives a different result from B then A — like rotating then scaling ≠ scaling then rotating."},
+   ],
+   q1:"Compute AB and BA for A = [[1,2],[3,4]] and B = [[0,1],[1,0]]. Are they equal? Show full working for both.",
+   q2:"Find two 2×2 matrices A and B where AB = BA. What is special about them? Now find two where AB ≠ BA and describe a real-world process where the order would genuinely matter.",
+   q3:"Prove or disprove: for any matrix A, A×I = I×A = A (where I is the identity). Test with 2×2 and 3×3. Why is I called the 'identity'? What real-world process is equivalent to multiplying by I?",
+   note:"Q2's 'find two where AB = BA' surprises students — they expect it's always false. Diagonal matrices commute; so do a matrix and its own powers. Do not give these hints. Q3 introduces the identity matrix organically."},
+
+  {w:8,t:"Matrices",title:"Identity and zero matrices",
+   rl:"The identity matrix leaves data unchanged — like multiplying by 1. The zero matrix wipes data — like multiplying by 0.",
+   exp:"The <strong>identity matrix</strong> I has 1s on the diagonal and 0s elsewhere. For any matrix A of compatible size, AI = IA = A — it leaves A unchanged. It is the multiplicative identity for matrices.<br><br>The <strong>zero matrix</strong> Z has all entries 0. AZ = Z and ZA = Z for any A. But unlike the number 0, matrices can satisfy AB = Z without either A or B being the zero matrix — these are called zero divisors.",
+   ex:[
+     {s:"1",t:"I₂ = [[1,0],[0,1]]. M = [[4,7],[2,5]]. I₂ × M = [[4,7],[2,5]] = M. Confirmed."},
+     {s:"2",t:"Z₂ = [[0,0],[0,0]]. Any matrix × Z = Z."},
+     {s:"3",t:"Zero divisor example: A = [[1,0],[0,0]], B = [[0,0],[0,1]]. AB = [[0,0],[0,0]] = Z, but neither A nor B is Z."},
+   ],
+   q1:"Write the 3×3 identity matrix I. Compute I × M for M = [[4,2,7],[1,9,3],[6,0,5]]. What do you notice? Now compute M × I.",
+   q2:"If A×Z = Z for any A, does Z behave like the number 0? Find a way in which Z behaves differently. Hint: for numbers, if a×b=0 then a=0 or b=0. Is this true for matrices?",
+   q3:"Find two non-zero matrices A and B such that AB = Z (zero matrix). If A represents a production schedule and B represents a pricing table, what would AB = Z mean practically?",
+   note:"Q3 introduces zero divisors — one of the deepest ideas in the unit. Students from a maths background will be surprised; other backgrounds often find the real-world framing more intuitive."},
+
+  {w:9,t:"Matrices",title:"Determinant of a 2×2 matrix",
+   rl:"A 2×2 system of equations has a unique solution only if the determinant is non-zero. The determinant tells you whether the system is solvable.",
+   exp:"For a 2×2 matrix A = [[a,b],[c,d]], the <strong>determinant</strong> is det(A) = ad − bc.<br><br>If det(A) ≠ 0, the matrix is invertible and the corresponding system of equations has a unique solution. If det(A) = 0, the system is either inconsistent (no solution) or dependent (infinite solutions). The determinant is a test you run before solving.",
+   ex:[
+     {s:"1",t:"A = [[3,2],[1,4]]. det(A) = (3×4) − (2×1) = 12 − 2 = 10. Non-zero → invertible."},
+     {s:"2",t:"B = [[2,4],[1,2]]. det(B) = (2×2) − (4×1) = 4 − 4 = 0. Not invertible."},
+     {s:"3",t:"B corresponds to: 2x+4y=k₁ and x+2y=k₂. Second equation is half the first — parallel lines or same line."},
+   ],
+   q1:"Find the determinant of A = [[4,3],[2,1]] and B = [[6,3],[4,2]]. What is different about these results? What does det(B) = 0 mean geometrically?",
+   q2:"For A = [[5,2],[10,4]], what is det(A)? Try to solve 5x+2y=14 and 10x+4y=20 by substitution. What happens? What does det(A)=0 tell you?",
+   q3:"A company's profit depends on x and y: 3x+2y=12 and x−y=1. Write as a matrix equation. Compute the determinant. What does a non-zero determinant guarantee? Solve and verify.",
+   note:"The determinant is best understood as a test before solving, not a computation trick. Q2's system has no unique solution (parallel lines) — let students discover this through substitution first, then connect to det = 0."},
+
+  {w:10,t:"Matrices",title:"Inverse matrix — undoing a transformation",
+   rl:"Encoding a message using a matrix cipher. The inverse matrix decodes it. Inverse = undo.",
+   exp:"The <strong>inverse</strong> of a square matrix A, written A⁻¹, satisfies A × A⁻¹ = A⁻¹ × A = I. For a 2×2 matrix A = [[a,b],[c,d]] with det ≠ 0:<br><br>A⁻¹ = (1/det) × [[d,−b],[−c,a]]<br><br>The inverse exists only when det(A) ≠ 0. Finding the inverse lets you 'undo' whatever the matrix did — decode a message, reverse a transformation, solve a system.",
+   ex:[
+     {s:"1",t:"A = [[2,1],[3,2]]. det(A) = (2×2)−(1×3) = 1."},
+     {s:"2",t:"A⁻¹ = (1/1) × [[2,−1],[−3,2]] = [[2,−1],[−3,2]]"},
+     {s:"3",t:"Verify: A × A⁻¹ = [[2,1],[3,2]] × [[2,−1],[−3,2]] = [[1,0],[0,1]] = I ✓"},
+   ],
+   q1:"Find the inverse of A = [[3,1],[5,2]]. Verify by computing A × A⁻¹ and confirming you get the identity matrix.",
+   q2:"Encode 'HI' (H=8,I=9) using M = [[2,1],[3,2]]: compute M × [[8],[9]]. Then find M⁻¹ and decode your result to recover the original.",
+   q3:"If A and B are invertible matrices, is (AB)⁻¹ = B⁻¹A⁻¹? Test with two 2×2 examples. Why is the order reversed? Give a real-world analogy (think of socks and shoes from Week 7).",
+   note:"Week 10 closes the Matrices unit. The encoding problem in Q2 is the most engaging activity — consider having students encode and swap with a neighbour to decode. Q3 connects back to Week 7 (non-commutativity) for a satisfying callback."},
+
+  {w:11,t:"Logic",title:"Logical statements — true, false, and precise",
+   rl:"'This product is cheap AND durable.' 'The train is late OR cancelled.' Logical statements are everywhere — in news, contracts, and app permissions.",
+   exp:"A <strong>logical statement</strong> (or proposition) is a sentence that is either true or false — never both, never neither. Commands, questions, and opinions are not logical statements.<br><br>Precise logical statements are the foundation of mathematics, law, and programming. Ambiguity in ordinary language causes confusion; logic removes ambiguity.",
+   ex:[
+     {s:"1",t:"'It is raining.' → Logical statement (true or false)"},
+     {s:"2",t:"'Close the window.' → Not a statement (command)"},
+     {s:"3",t:"'5 + 3 = 9.' → Logical statement (false). '5 + 3 = 8.' → Logical statement (true)"},
+   ],
+   q1:"Which are logical statements? (a) It is raining. (b) Go to sleep. (c) 5+3=9. (d) This sentence is false. (e) Every student passed. Label each and explain.",
+   q2:"Find 3 real logical statements from a news headline, a product label, and an app permission screen. For each, say whether it is currently true, false, or impossible to determine.",
+   q3:"'This sentence is false' — if it is true, it is false; if false, it is true. Write your own self-referential statement. Does mathematics need rules to prevent such statements?",
+   note:"Week 11 is a gentle entry — students engage quickly because logical statements appear in everyday language. The Liar's Paradox in Q3 is genuinely unsettling. Do not resolve it — leave it open as motivation for why precise logic matters."},
+
+  {w:12,t:"Logic",title:"AND, OR, NOT — the three basic connectives",
+   rl:"A door unlocks if (card AND PIN) OR (fingerprint AND NOT expired). Students build logic for a real access control system.",
+   exp:"The three basic logical connectives:<br><br><strong>AND (∧):</strong> P AND Q is true only when both P and Q are true.<br><strong>OR (∨):</strong> P OR Q is true when at least one is true.<br><strong>NOT (¬):</strong> NOT P flips the truth value.<br><br>These three operations can express any logical condition, no matter how complex.",
+   ex:[
+     {s:"1",t:"P = 'It rains', Q = 'I have umbrella'. P AND Q: true only if both hold."},
+     {s:"2",t:"P OR Q: true if either holds — I stay dry if I have an umbrella even without rain."},
+     {s:"3",t:"NOT P: true when it does NOT rain. NOT(P AND Q): true when at least one condition fails."},
+   ],
+   q1:"Write truth tables for: (a) P AND Q, (b) P OR Q, (c) NOT P. For each, give a real sentence where P = 'It is raining' and Q = 'I have an umbrella'.",
+   q2:"A vending machine dispenses if: money inserted AND item selected AND NOT out of stock. Write the logical expression. Build the full truth table (8 rows). Which combinations result in dispensing?",
+   q3:"Design the logic for a bank ATM: allows transaction if (card valid AND PIN correct AND NOT blocked) OR (biometric matches AND NOT blocked). Write the expression, simplify if possible, and build the truth table.",
+   note:"Q2's 8-row truth table is the first full table students build. Expect errors in the NOT column. Q3's ATM logic has a shared factor (NOT blocked) that can be factored out — this is De Morgan's law previewed naturally."},
+
+  {w:13,t:"Logic",title:"Truth tables — testing every possibility",
+   rl:"A truth table is an exhaustive test. Engineers use them to verify circuits. Lawyers use them to check contracts for loopholes.",
+   exp:"A <strong>truth table</strong> lists every possible combination of truth values for the variables in a logical expression, and shows the resulting truth value for the full expression.<br><br>With 2 variables: 4 rows (2²). With 3 variables: 8 rows (2³). With n variables: 2ⁿ rows. Truth tables are the most reliable way to verify logical equivalence and find loopholes.",
+   ex:[
+     {s:"1",t:"Build truth table for P OR (NOT Q). Two variables → 4 rows."},
+     {s:"2",t:"Row 1: P=T, Q=T → NOT Q=F → T OR F = T"},
+     {s:"3",t:"Row 2: P=T, Q=F → NOT Q=T → T OR T = T. Row 3: P=F, Q=T → F OR F = F. Row 4: P=F, Q=F → F OR T = T"},
+   ],
+   q1:"Build a truth table for (P AND Q) OR (NOT P). How many rows does a table with 2 variables need? What about 3 variables?",
+   q2:"P = 'File is saved', Q = 'App is running'. Truth tables for: (a) P OR Q, (b) NOT(P AND Q), (c) (NOT P) OR (NOT Q). Compare (b) and (c) — what do you notice?",
+   q3:"Contract: 'Warranty is void if product is opened OR seal is broken OR product is more than 1 year old AND NOT registered.' Write the logical expression. Build the truth table. Under which conditions is the warranty valid? Is the clause ambiguous?",
+   note:"Q2 previews De Morgan's law — (b) and (c) are identical. Do not name it yet. Ask: 'These look different — are they really the same?' Q3's contract clause is deliberately ambiguous — the real teaching point is that ordinary language is imprecise."},
+
+  {w:14,t:"Logic",title:"Implication — if this, then that",
+   rl:"'If it rains, the match is cancelled.' 'If your order exceeds ₹500, delivery is free.' Implication is the most common logical structure in rules and policies.",
+   exp:"<strong>Implication</strong> P → Q (read: 'if P then Q') is false only when P is true and Q is false. In all other cases it is true — including when P is false.<br><br>Key forms to know:<br>Original: P → Q<br>Converse: Q → P<br>Inverse: ¬P → ¬Q<br>Contrapositive: ¬Q → ¬P<br><br>The contrapositive is always logically equivalent to the original.",
+   ex:[
+     {s:"1",t:"P = 'It rains', Q = 'Match cancelled'. P→Q: 'If it rains, match is cancelled.'"},
+     {s:"2",t:"Contrapositive: 'If match is NOT cancelled, it is NOT raining.' — equivalent to original."},
+     {s:"3",t:"Converse: 'If match is cancelled, it rained.' — NOT equivalent (match could be cancelled for other reasons)."},
+   ],
+   q1:"Write the truth table for P → Q. When is an implication false? Give a real example of a true implication whose hypothesis (P) is false.",
+   q2:"For P = 'It rains', Q = 'Match cancelled': write (a) converse, (b) inverse, (c) contrapositive. Which are logically equivalent to the original? Verify using truth tables.",
+   q3:"Company policy: 'If an employee works more than 60 hours, they receive overtime.' A manager claims: 'Riya did not receive overtime, so she did not work more than 60 hours.' Is this valid? 'Arjun worked 65 hours and received overtime' — does this follow from the policy alone?",
+   note:"The contrapositive is logically equivalent to the original — students are often surprised. Q3 is modus tollens — many students intuitively get it right but cannot explain why. Push for the explanation."},
+
+  {w:15,t:"Logic",title:"Logical equivalence — two statements saying the same thing",
+   rl:"'No entry without a ticket' and 'A ticket is required for entry' are the same claim in different words. Logical equivalence captures this precisely.",
+   exp:"Two logical expressions are <strong>logically equivalent</strong> (written ≡) if they have identical truth tables — the same output for every possible input combination.<br><br><strong>De Morgan's Laws</strong> (most important equivalences):<br>¬(P AND Q) ≡ (¬P) OR (¬Q)<br>¬(P OR Q) ≡ (¬P) AND (¬Q)<br><br>These let you push NOT inside a bracket — essential for simplifying logic.",
+   ex:[
+     {s:"1",t:"Show P→Q ≡ (¬P) OR Q. Build both truth tables side by side."},
+     {s:"2",t:"Both columns match for all 4 rows → logically equivalent."},
+     {s:"3",t:"De Morgan: ¬(Raining AND Cold) ≡ NOT Raining OR NOT Cold. Verified by truth table."},
+   ],
+   q1:"Show P→Q ≡ (NOT P) OR Q using a truth table. Write both expressions in the same table and compare.",
+   q2:"Are 'All users must verify email' and 'If you are a user, you must verify email' logically equivalent? Express formally and test. Find a real sign or policy and write its logical equivalent.",
+   q3:"Show using truth tables: (a) NOT(P AND Q) ≡ (NOT P) OR (NOT Q), (b) NOT(P OR Q) ≡ (NOT P) AND (NOT Q). Find a real IT system where each law is useful.",
+   note:"Week 15 formally introduces De Morgan's Laws — students have seen them previewed in Weeks 12 and 13. The real IT system question connects directly to programming: many conditional statements use De Morgan implicitly."},
+
+  {w:16,t:"Logic",title:"Logic gates — how computers decide",
+   rl:"AND gate, OR gate, NOT gate are the physical implementation of logical connectives. Every decision a computer makes passes through combinations of these gates.",
+   exp:"A <strong>logic gate</strong> is a physical circuit that implements a logical operation. The three basic gates:<br><br>AND gate: output 1 only if both inputs are 1<br>OR gate: output 1 if at least one input is 1<br>NOT gate: output flips the input<br><br>Complex circuits combine these gates. Every computation your phone or laptop makes is built from billions of these simple gates.",
+   ex:[
+     {s:"1",t:"Security system: (Door open OR Window open) AND Power ON AND NOT Silent mode → ALARM"},
+     {s:"2",t:"Draw: OR gate takes Door and Window inputs → feeds into AND gate with Power → feeds into AND gate with NOT(Silent)"},
+     {s:"3",t:"Truth table: 8 rows (3 inputs). Only rows where OR output=1, Power=1, Silent=0 give ALARM=1"},
+   ],
+   q1:"Draw gate symbols and truth tables for AND, OR, and NOT gates. Draw the gate diagram for: output = (A AND B) OR (NOT C).",
+   q2:"Alarm system: (door open OR window open) AND power ON AND NOT silent mode. Draw the complete logic gate diagram. How many gates minimum? Can you use fewer?",
+   q3:"Design a majority voter: output is 1 if at least 2 of 3 inputs (A,B,C) are 1. Write the full truth table (8 rows), express as a logical formula, then draw the gate diagram. A majority voter is used in aircraft sensor systems.",
+   note:"The majority voter in Q3 is a genuine engineering application. Coding students will often try to simplify the formula before drawing — encourage this. Design students often produce the clearest gate diagrams."},
+
+  {w:17,t:"Logic",title:"De Morgan's Laws — simplifying logic",
+   rl:"'NOT (raining AND cold)' = 'NOT raining OR NOT cold.' De Morgan's Laws let you push NOT inside a bracket — essential for simplifying circuits and code.",
+   exp:"De Morgan's Laws in action:<br><br>¬(A AND B) = (¬A) OR (¬B)<br>¬(A OR B) = (¬A) AND (¬B)<br><br>Apply step by step: flip the connective (AND↔OR) and negate each variable. These laws are fundamental to simplifying logical expressions, circuit design, and programming conditions.",
+   ex:[
+     {s:"1",t:"Simplify: NOT(A AND NOT B). Step 1: NOT(A) OR NOT(NOT B) = NOT(A) OR B"},
+     {s:"2",t:"Verify: build truth tables for both. Columns must match."},
+     {s:"3",t:"Practical: 'NOT (amount < 10000 AND location = India)' → 'amount ≥ 10000 OR location ≠ India'"},
+   ],
+   q1:"Simplify NOT(A AND NOT B) using De Morgan's Laws. Write each step. Verify using truth tables for both expressions.",
+   q2:"Bank fraud detection flags: NOT(amount < 10000 AND country = India AND time = business hours). Use De Morgan to rewrite as OR expression. Which form is easier to implement?",
+   q3:"Simplify: NOT((userLoggedIn AND sessionValid) OR (guestMode AND NOT expired)). Apply De Morgan step by step. Which variables are checked when the result is TRUE? Write a plain-English description of when access is denied.",
+   note:"Q3 requires two applications of De Morgan. Students often apply the law to only the outer bracket. Encourage step-by-step: 'Do one bracket at a time.' The plain-English description at the end is the real test of understanding."},
+
+  {w:18,t:"Logic",title:"Decision trees — logic as a flowchart",
+   rl:"A bank's loan approval process. A doctor's diagnosis flowchart. A customer service script. All are decision trees — logic made visual.",
+   exp:"A <strong>decision tree</strong> is a flowchart that maps logical conditions to outcomes. Each internal node is a yes/no question; each leaf node is an outcome.<br><br>Decision trees make logic visual and auditable. Every path from root to leaf corresponds to one row of a truth table. A well-designed decision tree covers every possible input combination — no gaps, no overlaps.",
+   ex:[
+     {s:"1",t:"Rule: pass if (Maths ≥ 50 AND English ≥ 40) OR (average ≥ 55)"},
+     {s:"2",t:"Tree: Root → Maths ≥ 50? Yes → English ≥ 40? Yes → PASS. No → Avg ≥ 55? ..."},
+     {s:"3",t:"Count leaf nodes = number of distinct outcomes. Count paths = rows of truth table."},
+   ],
+   q1:"Draw a decision tree for: student passes if (Maths ≥ 50 AND English ≥ 40) OR (average of all subjects ≥ 55). Show all paths and outcomes.",
+   q2:"Food delivery app: order > ₹300 → free delivery; else premium customer → ₹20; else distance < 3km → ₹30; else → ₹50. Draw the full decision tree. How many leaf nodes?",
+   q3:"Medical triage: patient may have fever, cough, breathlessness. Outcomes: Emergency (fever AND breathlessness), Urgent (fever AND cough AND NOT breathlessness), Routine (cough only or no symptoms), Observe (other). Draw the tree, verify all 8 combinations are covered, identify gaps.",
+   note:"Q3's medical triage tree often reveals that students' trees don't cover all cases. This is an important real-world lesson: logic must be exhaustive. Ask: 'What happens to a patient with none of these symptoms?'"},
+
+  {w:19,t:"Logic",title:"Logical fallacies — wrong arguments that sound right",
+   rl:"'Our app has 5-star reviews — it must be the best.' 'Everyone is buying this — it must be good.' Fallacies are everywhere in advertising, politics, and news.",
+   exp:"A <strong>logical fallacy</strong> is an error in reasoning that makes an argument seem valid when it is not. Common fallacies:<br><br><strong>Affirming the consequent:</strong> If P→Q and Q, concluding P (invalid).<br><strong>False cause:</strong> Assuming correlation implies causation.<br><strong>Appeal to authority:</strong> Accepting a claim because of who said it, not why it's true.<br><strong>Slippery slope:</strong> Claiming one event will inevitably lead to extreme consequences.",
+   ex:[
+     {s:"1",t:"'If smart, use our product. You use it, so you're smart.' → Affirming the consequent. Invalid."},
+     {s:"2",t:"'Ice cream sales and drowning rates both rise in summer → ice cream causes drowning.' → False cause. Both caused by summer heat."},
+     {s:"3",t:"Valid form: collect evidence, establish mechanism, rule out confounders, then conclude."},
+   ],
+   q1:"Identify the fallacy: (a) 'If smart, you use our product. You use it, so you must be smart.' (b) 'This medicine worked for my uncle, so it works for everyone.' (c) 'You can't criticise our policy unless you have a better one.'",
+   q2:"Find one real example of each: (a) false cause in a news headline, (b) slippery slope in a policy debate, (c) appeal to authority that may not be reliable. Rewrite each as a valid logical argument.",
+   q3:"Company claim: 'Studies show 9 out of 10 users saw improvement. Therefore this product is effective.' Identify all logical weaknesses. Write the conditions under which the claim would be logically sound.",
+   note:"Week 19 is the most discussion-heavy week of the Logic unit. Q2's real-world examples can be shared in the sharing round. Q3's marketing claim often produces the richest analysis — business students tend to lead here."},
+
+  {w:20,t:"Logic",title:"Predicate logic — statements about all or some",
+   rl:"'All users must verify their email.' 'Some products are out of stock.' ∀ and ∃ let us be precise about scope.",
+   exp:"<strong>Predicate logic</strong> extends propositional logic to statements about sets of objects.<br><br><strong>∀ (for all):</strong> '∀x, P(x)' means P is true for every x in the set.<br><strong>∃ (there exists):</strong> '∃x, P(x)' means at least one x satisfies P.<br><br>Negation: ¬(∀x, P(x)) = ∃x, ¬P(x). ¬(∃x, P(x)) = ∀x, ¬P(x).<br><br>This directly maps to database queries — SELECT WHERE, EXISTS, NOT EXISTS.",
+   ex:[
+     {s:"1",t:"'Every student scored above 50' → ∀x (Student(x) → Score(x) > 50)"},
+     {s:"2",t:"Negation: ∃x (Student(x) AND Score(x) ≤ 50) — there is at least one student who didn't."},
+     {s:"3",t:"Database: SELECT * FROM students WHERE score > 50 → implements ∀ with a filter."},
+   ],
+   q1:"Express in predicate logic: (a) Every student scored above 50. (b) At least one product is defective. (c) No customer waited more than 10 minutes. Negate each statement.",
+   q2:"Translate into plain English: (a) ∀x(Student(x)→HasID(x)), (b) ∃x(Product(x) AND OutOfStock(x)), (c) ∀x∀y(Friend(x,y)→Friend(y,x)). Which might be false in a real system?",
+   q3:"Database query: 'Find all customers with at least one order in the last 30 days AND total spend > ₹1000.' Write in predicate logic. Write the complement. Which is easier to check — the query or its complement? Why might a programmer prefer one?",
+   note:"Week 20 closes the Logic unit. Predicate logic is the bridge to Set Theory (Week 21) — the database query is essentially a set operation in logical language. Point this out explicitly in the closing 2 minutes."},
+
+  {w:21,t:"Set Theory",title:"What is a set? Grouping things by a rule",
+   rl:"Users of an app grouped by plan type. Products grouped by category. A set is any well-defined collection.",
+   exp:"A <strong>set</strong> is a well-defined collection of distinct objects. 'Well-defined' means the rule for membership is unambiguous — either an object is in the set or it isn't.<br><br>Notation: A = {1,2,3} or A = {x : x is an even number}. Order doesn't matter: {1,2,3} = {3,1,2}. Duplicates are ignored: {1,1,2} = {1,2}.<br><br>The <strong>empty set</strong> ∅ has no elements and is a subset of every set.",
+   ex:[
+     {s:"1",t:"A = {even numbers between 1 and 10} = {2,4,6,8,10}"},
+     {s:"2",t:"B = {vowels in MATHEMATICS} = {A,E,A,I,A} → {A,E,I} (duplicates removed)"},
+     {s:"3",t:"∅ ⊆ A for any set A — the empty set is trivially a subset (no element violates membership)."},
+   ],
+   q1:"Write as sets: (a) even numbers 1–10. (b) vowels in MATHEMATICS. (c) months with exactly 30 days. Is {1,2,3} = {3,1,2}? Is {1,1,2,3} a valid set?",
+   q2:"Define U = {all students in Zoho Schools}. Write 3 subsets of U using a clear rule. Is ∅ a subset of every set? Give a real-world example where the empty set is meaningful.",
+   q3:"A product has features. A = {free plan features}, B = {paid plan features}, C = {enterprise features}. If A⊆B⊆C, what does this tell you about the pricing model? Design a counterexample where B⊄A — what would that mean?",
+   note:"Week 21 connects naturally to the Logic unit — sets are defined by predicates. Point this out. Q3's subset chain is a real product design question — business students engage strongly here."},
+
+  {w:22,t:"Set Theory",title:"Subsets — groups within groups",
+   rl:"'All premium users' is a subset of 'all users.' 'All expired accounts' may overlap with but not be a subset of 'all inactive accounts.'",
+   exp:"A is a <strong>subset</strong> of B (A ⊆ B) if every element of A is also in B. A is a <strong>proper subset</strong> (A ⊂ B) if A ⊆ B and A ≠ B.<br><br>A set with n elements has exactly <strong>2ⁿ subsets</strong> — including ∅ and the set itself. This grows rapidly: 3 elements → 8 subsets; 5 elements → 32 subsets; 10 elements → 1024 subsets.",
+   ex:[
+     {s:"1",t:"A = {a,b,c}. All subsets: ∅, {a}, {b}, {c}, {a,b}, {a,c}, {b,c}, {a,b,c}. Total: 8 = 2³"},
+     {s:"2",t:"Pattern: n=0→1, n=1→2, n=2→4, n=3→8. Each new element doubles the count (include it or not)."},
+     {s:"3",t:"App permissions: 3 flags (Read, Write, Execute) → 8 possible permission profiles (subsets of {R,W,E})."},
+   ],
+   q1:"List all subsets of {a,b,c}. How many are there? How many subsets does a set of n elements have? Test for n = 0,1,2,3.",
+   q2:"A university offers 4 electives: M,P,C,D. A student must choose at least 2. How many valid course combinations are there?",
+   q3:"A database has 5 permission flags: R,W,E,D,A. Admin implies all others. How many distinct permission profiles are possible? If Super-Admin (N) is added, how does the count change? Explain using subset logic.",
+   note:"The subset count (2ⁿ) is the key result this week. Students who find it by listing will be surprised it matches a formula. The permission database in Q3 is a direct application: every user profile is a subset of all permissions."},
+
+  {w:23,t:"Set Theory",title:"Union and intersection — combining datasets",
+   rl:"Users who use feature A OR feature B (union). Users who use BOTH (intersection). These are the fundamental database operations.",
+   exp:"<strong>Union</strong> A ∪ B: all elements in A or B or both (logical OR).<br><strong>Intersection</strong> A ∩ B: only elements in both A and B (logical AND).<br><br><strong>Inclusion-Exclusion:</strong> |A ∪ B| = |A| + |B| − |A ∩ B|. Subtracting the intersection prevents double-counting.<br><br>For three sets: |A∪B∪C| = |A|+|B|+|C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|",
+   ex:[
+     {s:"1",t:"Survey: 120 use app, 90 use website, 45 use both. How many use at least one?"},
+     {s:"2",t:"|App ∪ Web| = 120 + 90 − 45 = 165"},
+     {s:"3",t:"If total surveyed = 200: neither = 200 − 165 = 35"},
+   ],
+   q1:"U={1..10}, A={2,4,6,8,10}, B={1,2,3,4,5}. Find: (a) A∪B, (b) A∩B, (c) A∩B∩{3,4,5,6}.",
+   q2:"Survey of 200 customers: 120 use mobile app, 90 use website, 45 use both. How many use at least one? How many use neither? Draw a Venn diagram.",
+   q3:"Email E=5000, Social S=8000, App A=3000, E∩S=1500, E∩A=800, S∩A=600, E∩S∩A=300. Find total unique customers reached. What % of app users are also email subscribers? What does E∩S∩A represent in marketing terms?",
+   note:"The inclusion-exclusion principle in Q3 is one of the most useful results in this unit. Students often forget the triple intersection term. Verify: does the sum of all parts equal the total? Connect to Week 13 truth tables: union ≡ OR, intersection ≡ AND."},
+
+  {w:24,t:"Set Theory",title:"Venn diagrams with real data — three overlapping sets",
+   rl:"A survey of 300 students — who studies Maths, Coding, Design. The Venn diagram reveals how many study exactly two, exactly one, or none.",
+   exp:"A <strong>Venn diagram</strong> with three sets has 8 regions (including the outside). To fill it correctly, work from the inside out:<br><br>1. Fill the centre (A∩B∩C) first.<br>2. Fill each pairwise intersection (subtract centre).<br>3. Fill each set-only region (subtract all intersections).<br>4. The outside is the complement of A∪B∪C.<br><br>Verify: all 8 regions must sum to |U|.",
+   ex:[
+     {s:"1",t:"|A|=40, |B|=35, |C|=30, |A∩B|=15, |A∩C|=12, |B∩C|=10, |A∩B∩C|=5, |U|=100"},
+     {s:"2",t:"Centre=5. A∩B only=15−5=10. A∩C only=12−5=7. B∩C only=10−5=5"},
+     {s:"3",t:"A only=40−10−7−5=18. B only=35−10−5−5=15. C only=30−7−5−5=13. Outside=100−(18+15+13+10+7+5+5)=27"},
+   ],
+   q1:"Draw a Venn diagram for A={1,3,5,7,9}, B={1,2,3,4,5}, C={3,5,6,7,8}. Place every element. How many elements are in exactly two sets?",
+   q2:"Company: 100 employees, Slack=60, Zoom=50, Notion=40, S∩Z=25, S∩N=20, Z∩N=15, all three=10. Draw the Venn diagram filling each region. How many use exactly one tool? How many use none?",
+   q3:"Health study: 500 people. |E|=280,|D|=240,|S|=200,|E∩D|=150,|E∩S|=120,|D∩S|=100,|E∩D∩S|=70. Find all 8 regions. What % have none of the three healthy habits? Verify the claim 'most people who exercise also eat well.'",
+   note:"Q3's verification of the claim is critical thinking in action. Students must calculate |E∩D|/|E| = 150/280 ≈ 54% and decide if 'most' is accurate. This teaches the difference between a true-sounding claim and a verified one."},
+
+  {w:25,t:"Set Theory",title:"Complement and difference — what's left out",
+   rl:"Users who have NOT completed onboarding. Products in stock but not selling. Set difference and complement capture 'what's missing.'",
+   exp:"<strong>Complement</strong> Aᶜ (or A'): all elements in U not in A. |Aᶜ| = |U| − |A|.<br><strong>Set difference</strong> A−B: elements in A but not in B. A−B = A ∩ Bᶜ.<br><br>Note: A−B ≠ B−A in general. The symmetric difference A△B = (A−B) ∪ (B−A) gives elements in exactly one of the two sets.<br><br>De Morgan's Laws for sets: (A∪B)ᶜ = Aᶜ∩Bᶜ and (A∩B)ᶜ = Aᶜ∪Bᶜ — connecting back to Week 15.",
+   ex:[
+     {s:"1",t:"U={1..10}, A={2,4,6,8,10}. Aᶜ = {1,3,5,7,9}. |A|+|Aᶜ|=10=|U| ✓"},
+     {s:"2",t:"B={3,4,5,6,7}. A−B = {2,8,10}. B−A = {3,5,7}. A△B = {2,3,5,7,8,10}"},
+     {s:"3",t:"Business: P=paying customers, A=active. P−A = paying but inactive (win-back campaign target)."},
+   ],
+   q1:"U={integers 1–20}, A={multiples of 3}, B={multiples of 4}. Find: (a) Aᶜ, (b) A−B, (c) B−A. Verify |A|+|Aᶜ|=|U|.",
+   q2:"U=all customers, P=paying, A=active last 30 days. Describe in plain English: (a) P∩Aᶜ, (b) Pᶜ∩A, (c) Pᶜ∩Aᶜ. Which group should the sales team prioritise?",
+   q3:"Subscription service: total=10000, Premium=3000, Active=6000, Premium AND Active=2000. Find each Venn region. The team wants to email users who are NOT premium AND NOT active. How many? Express using set notation and compute.",
+   note:"Q3's re-engagement target uses double complement — students must find Pᶜ∩Aᶜ = (P∪A)ᶜ by De Morgan (connecting back to Week 15). This cross-topic connection is worth making explicit."},
+
+  {w:26,t:"Set Theory",title:"Cartesian product — all possible combinations",
+   rl:"A menu with 4 mains and 3 desserts gives 12 possible meals. Sizes × colours for a clothing product. The Cartesian product counts all pairings.",
+   exp:"The <strong>Cartesian product</strong> A × B is the set of all ordered pairs (a,b) where a∈A and b∈B.<br><br>|A × B| = |A| × |B|. For three sets: |A × B × C| = |A| × |B| × |C|.<br><br>Order matters in ordered pairs: (a,b) ≠ (b,a) unless a=b. The Cartesian product is the foundation of relational databases — every row in a table is an element of a Cartesian product of column domains.",
+   ex:[
+     {s:"1",t:"A={Red,Blue}, B={S,M,L}. A×B = {(Red,S),(Red,M),(Red,L),(Blue,S),(Blue,M),(Blue,L)}. |A×B|=6"},
+     {s:"2",t:"Adding C={Cotton,Poly}: |A×B×C| = 2×3×2 = 12 total product variants"},
+     {s:"3",t:"Database: Table = Users × Products × Dates. Each transaction is one ordered triple."},
+   ],
+   q1:"A={Red,Blue,Green}, B={S,M,L}. Write A×B. How many elements? If C={Cotton,Polyester} is added, how many elements in A×B×C?",
+   q2:"School: 3 language options, 4 elective options. How many distinct combinations? If a student must pick one language and two electives, how many valid combinations?",
+   q3:"E-commerce: 5 product types, 8 colours, 4 sizes, 3 materials → total variants? Silk is only available in 2 colours, 2 sizes, 2 product types. How does this restriction reduce the total? Write the new count as a set expression.",
+   note:"Q3's restriction is a real product management problem. Students must identify that the full Cartesian product overcounts some variants — connecting to inclusion-exclusion from Week 23."},
+
+  {w:27,t:"Set Theory",title:"Relations — which elements are connected?",
+   rl:"'Is managed by' between employees. 'Is a prerequisite of' between courses. A relation is a set of ordered pairs.",
+   exp:"A <strong>relation</strong> R from A to B is a subset of A×B. A relation on A is a subset of A×A.<br><br>Key properties of relations on a set A:<br><strong>Reflexive:</strong> every element is related to itself — (a,a) ∈ R for all a.<br><strong>Symmetric:</strong> if (a,b) ∈ R then (b,a) ∈ R.<br><strong>Transitive:</strong> if (a,b) ∈ R and (b,c) ∈ R then (a,c) ∈ R.<br><strong>Equivalence relation:</strong> reflexive + symmetric + transitive.",
+   ex:[
+     {s:"1",t:"R on {1,2,3,4,5}: aRb means 'a divides b'. R = {(1,1),(1,2),(1,3),(1,4),(1,5),(2,2),(2,4),(3,3),(5,5),...}"},
+     {s:"2",t:"Reflexive? Yes — every number divides itself. Symmetric? No — 1|2 but 2∤1. Transitive? Yes — if a|b and b|c then a|c."},
+     {s:"3",t:"'Same remainder mod 3': reflexive ✓, symmetric ✓, transitive ✓ → equivalence relation."},
+   ],
+   q1:"Define R on {1,2,3,4,5} where aRb means 'a divides b evenly.' List all pairs in R. Draw the arrow diagram. Is R reflexive? Symmetric?",
+   q2:"Define 'is a prerequisite of' relation on 5 courses: Python, Data Structures, Algorithms, ML, Deep Learning. List as ordered pairs. Is this relation transitive? What does transitivity mean for course planning?",
+   q3:"Show that 'has the same remainder when divided by 3' is an equivalence relation on integers. What are the equivalence classes? How many are there? Give a real application where grouping by equivalence class is useful.",
+   note:"Equivalence relations are one of the deepest ideas in Set Theory. The 'same remainder mod 3' example connects to modular arithmetic from Week 16. The equivalence classes (0,1,2 mod 3) partition the integers — a beautiful result students can discover by listing examples."},
+
+  {w:28,t:"Set Theory",title:"Functions — every input has exactly one output",
+   rl:"A tax bracket function maps income to tax rate. A grading function maps marks to grade. A function is a special relation with no repeated inputs.",
+   exp:"A <strong>function</strong> f: A → B assigns to each element of A exactly one element of B. A is the domain, B is the codomain.<br><br>A relation is a function if and only if: (1) every element of A appears as a first element in at least one pair, and (2) no element of A appears in two different pairs.<br><br>The <strong>range</strong> (or image) of f is the set of all actual outputs — it may be smaller than the codomain.",
+   ex:[
+     {s:"1",t:"f = {(1,a),(2,b),(3,c)}: function ✓ — each input maps to exactly one output"},
+     {s:"2",t:"g = {(1,a),(1,b),(2,c)}: NOT a function — input 1 maps to two outputs"},
+     {s:"3",t:"h = {(1,a),(2,a),(3,b)}: function ✓ — two inputs can share an output, but each input has only one"},
+   ],
+   q1:"Which are functions from {1,2,3} to {a,b,c}? (a) {(1,a),(2,b),(3,c)}, (b) {(1,a),(1,b),(2,c)}, (c) {(1,a),(2,a),(3,b)}. Explain each.",
+   q2:"f: students → grades where f(student) = their grade. Is f a function? When might it fail? g: grades → students. Is g a function? Why or why not?",
+   q3:"A password hashing function h maps any string to a fixed-length hash. (a) Must h be a function? (b) Can two passwords have the same hash? What does this mean for injectivity? (c) Given a hash, can you always recover the original password?",
+   note:"The hash function in Q3 perfectly illustrates injective and surjective properties in a real context before those terms are formally introduced next week. Let students reason about collisions without the terminology first."},
+
+  {w:29,t:"Set Theory",title:"One-to-one and onto functions",
+   rl:"One-to-one: each output comes from exactly one input — like Aadhaar numbers. Onto: every possible output is reached. Bijective: both.",
+   exp:"<strong>Injective (one-to-one):</strong> f(a) = f(b) implies a = b. No two inputs map to the same output.<br><strong>Surjective (onto):</strong> for every b in B, there exists an a in A with f(a) = b. Every possible output is reached.<br><strong>Bijective:</strong> both injective and surjective. A bijection has an inverse function.<br><br>Only bijective functions are invertible — this connects directly to matrix inverses from Week 10.",
+   ex:[
+     {s:"1",t:"f:{1,2,3}→{a,b,c}: f={1→a,2→b,3→c}. Injective ✓, surjective ✓, bijective ✓"},
+     {s:"2",t:"g:{1,2,3,4}→{a,b,c}: g={1→a,2→b,3→c,4→a}. Not injective (1 and 4 both map to a). Surjective ✓"},
+     {s:"3",t:"h:{1,2}→{a,b,c}: h={1→a,2→b}. Injective ✓. Not surjective (c not reached)."},
+   ],
+   q1:"Classify as injective, surjective, or bijective: (a) f:{1,2,3}→{a,b,c,d}, (b) g:{1,2,3,4}→{a,b,c}, (c) h:{1,2,3}→{a,b,c} bijection. Show reasoning.",
+   q2:"Employee IDs (injective). Sales→salesperson (may not be injective). Product code→product (injective AND surjective). Classify each. What would break if the property failed?",
+   q3:"An encryption function must be bijective. Explain why non-injective breaks decryption and non-surjective means some ciphertexts never appear. Is a Caesar cipher (shift by k, mod 26) bijective? For what values of k does it fail?",
+   note:"The Caesar cipher connects to Week 10 (matrix inverse) and modular arithmetic. The concept of an invertible function as a bijection ties several weeks' ideas together. Coding students will often see decryption as the inverse function immediately."},
+
+  {w:30,t:"Set Theory",title:"Sets, Logic, and Matrices — how they connect",
+   rl:"A membership matrix with 0/1 entries is simultaneously a matrix, a logical truth table, and a set relation. Three perspectives on the same data.",
+   exp:"A 0/1 matrix (also called a <strong>Boolean matrix</strong> or <strong>incidence matrix</strong>) is one of the most powerful connections in discrete mathematics:<br><br>• As a <strong>matrix</strong>: rows and columns are entities; entries are 0 or 1.<br>• As a <strong>logical truth table</strong>: each entry answers a yes/no question.<br>• As a <strong>set relation</strong>: the entry (i,j)=1 means (i,j) is in the relation.<br><br>Multiplying two Boolean matrices gives the composition of relations — directly analogous to matrix multiplication from Phase 1.",
+   ex:[
+     {s:"1",t:"Students {A,B,C} and Clubs {Math,Coding,Design}. A is in Math+Coding. B is in all three. C is in Design only."},
+     {s:"2",t:"Membership matrix: [[1,1,0],[1,1,1],[0,0,1]]. Row=student, col=club, entry=membership."},
+     {s:"3",t:"Same data as sets: Math={A,B}, Coding={A,B}, Design={B,C}. Same data as logic: 'A is in Math' → TRUE."},
+   ],
+   q1:"5 students, 3 clubs. Write a 5×3 membership matrix. Express club membership as a set for each club. Express 'student i is in club j' as a logical statement.",
+   q2:"Using your matrix: (a) Which students are in ALL clubs? Express using set intersection. (b) Which are in NO clubs? Express using complement. (c) Multiply your membership matrix by its transpose — what does entry (i,j) represent?",
+   q3:"A recommendation system models user-item interactions as a 0/1 matrix R. Express the set of items rated by user i. Express the set of users who rated item j. What does RRᵀ entry (i,j) represent and how could it be used for recommendations?",
+   note:"Week 30 is the bridge week connecting Matrices, Logic, and Set Theory. The recommendation system in Q3 is used by Netflix, Amazon, and Spotify. This week closes Phase 2."},
+
+  {w:31,t:"Graph Theory",title:"What is a graph? Vertices, edges, and what they represent",
+   rl:"A friend group drawn as dots and lines. A metro map. A dependency diagram. Any network of connections is a graph.",
+   exp:"A <strong>graph</strong> G = (V, E) consists of a set of <strong>vertices</strong> (nodes) V and a set of <strong>edges</strong> E connecting pairs of vertices.<br><br>Graphs model any network where entities (vertices) have pairwise relationships (edges). The same mathematical structure describes social networks, road maps, circuit boards, and dependency diagrams — changing only what the vertices and edges represent.",
+   ex:[
+     {s:"1",t:"Vertices: 5 students {A,B,C,D,E}. Edges: friendships A-B, A-C, B-D, C-D, D-E."},
+     {s:"2",t:"Draw: each student as a dot, each friendship as a line. Result: a connected graph."},
+     {s:"3",t:"Same structure models: cities (vertices) connected by roads (edges); or computers connected by cables."},
+   ],
+   q1:"Draw a graph with 5 vertices and edges A-B, A-C, B-D, C-D, D-E. How many edges? List all vertices and their neighbours.",
+   q2:"Draw the Chennai Metro Blue Line as a graph (at least 10 stations). How many vertices and edges? Is every station reachable from every other?",
+   q3:"Model your school as a graph: subjects are vertices, share an edge if they have content in common. Draw the graph. Which subject is most central? Which removal would disconnect the graph most?",
+   note:"Students should draw their graphs carefully — neatness matters for reasoning. Q3's school graph produces lively debate about which subjects share content. There is no single correct answer — the reasoning matters more than the graph."},
+
+  {w:32,t:"Graph Theory",title:"Degree of a vertex — how connected is each node?",
+   rl:"In a social network, degree = number of friends. In a road network, degree = roads at an intersection. High degree means more influence or more traffic.",
+   exp:"The <strong>degree</strong> of a vertex is the number of edges connected to it. deg(v) counts how many neighbours v has.<br><br><strong>Handshaking Lemma:</strong> The sum of all degrees = 2 × (number of edges).<br>This is because each edge contributes 1 to the degree of each of its two endpoints.<br><br>Consequence: the number of vertices with odd degree is always even.",
+   ex:[
+     {s:"1",t:"Graph: edges {A-B, A-C, A-D, B-C}. deg(A)=3, deg(B)=2, deg(C)=2, deg(D)=1"},
+     {s:"2",t:"Sum of degrees = 3+2+2+1 = 8 = 2×4 = 2×(number of edges) ✓"},
+     {s:"3",t:"Odd-degree vertices: A (deg 3) and D (deg 1). Count = 2 (always even ✓)"},
+   ],
+   q1:"Graph with edges {A-B,A-C,A-D,B-C,C-D,D-E}: find every vertex's degree. What is the sum of all degrees? How does this relate to the number of edges?",
+   q2:"6 people with degrees A=4,B=3,C=3,D=2,E=2,F=?. What must F's degree be (Handshaking Lemma)? Draw a graph matching these degrees.",
+   q3:"City road network: 200 intersections, 380 roads. Most have degree 4 (4-way), some degree 3 (T-junction), a few degree 1 (dead end). How many of each could there be? Find one valid combination. Is the answer unique?",
+   note:"The Handshaking Lemma is one of the most elegant results in Graph Theory. Students discover it by summing their own graph's degrees. Q3 teaches that mathematical constraints don't always give unique answers."},
+
+  {w:33,t:"Graph Theory",title:"Paths and cycles — moving through a graph",
+   rl:"A delivery route that visits customers without retracing. A circular metro line. A path visits vertices; a cycle returns to the start.",
+   exp:"A <strong>path</strong> is a sequence of vertices where each consecutive pair is connected by an edge, and no vertex is repeated. A <strong>walk</strong> allows repeated vertices and edges. A <strong>cycle</strong> is a closed path — it starts and ends at the same vertex.<br><br>The <strong>length</strong> of a path is the number of edges. The <strong>shortest path</strong> between two vertices is the path with fewest edges (in unweighted graphs).",
+   ex:[
+     {s:"1",t:"Graph: {1-2, 2-3, 3-4, 4-1, 2-4}. Path from 1 to 3: 1→2→3 (length 2)"},
+     {s:"2",t:"Another path: 1→4→2→3 (length 3). Shortest = 1→2→3."},
+     {s:"3",t:"Cycle: 1→2→4→1 (length 3). Uses vertices 1,2,4 and returns to 1."},
+   ],
+   q1:"Graph: {1,2,3,4,5}, edges {1-2,2-3,3-4,4-5,5-1,2-4}: find (a) a path from 1 to 4, (b) a cycle, (c) shortest path from 1 to 4.",
+   q2:"Delivery: 5 locations (Start, Post, Bank, Shop, Market). Routes: Start-Post, Start-Bank, Post-Shop, Bank-Shop, Shop-Market, Bank-Market. Draw the graph. Find all paths from Start to Market. Which is shortest?",
+   q3:"Graph: 6 nodes A-F, edges A-B,B-C,C-D,D-E,E-F,F-A,B-D,C-E. Find a Hamiltonian cycle (visits every vertex exactly once and returns to start) or prove one doesn't exist.",
+   note:"Hamiltonian cycles are computationally hard to find in general (P vs NP). If a student asks 'is there a fast method?' the honest answer is 'nobody knows for large graphs.' That's a powerful moment in the class."},
+
+  {w:34,t:"Graph Theory",title:"Connected vs disconnected graphs",
+   rl:"If one router fails, is the internet still connected? A graph is connected if you can reach every vertex from every other vertex.",
+   exp:"A graph is <strong>connected</strong> if there is a path between every pair of vertices. Otherwise it is <strong>disconnected</strong> and splits into <strong>connected components</strong>.<br><br>A <strong>cut vertex</strong> is a vertex whose removal disconnects the graph. A <strong>bridge</strong> is an edge whose removal disconnects the graph. These are critical points — removing them breaks the network.",
+   ex:[
+     {s:"1",t:"Connected graph: can travel from any vertex to any other via edges."},
+     {s:"2",t:"Disconnected: {A-B, C-D} — two components {A,B} and {C,D}. No path from A to C."},
+     {s:"3",t:"Minimum edges to connect: one edge between the two components. Always: n_components − 1 edges to connect."},
+   ],
+   q1:"Draw a connected graph with 5 vertices and a disconnected graph with 5 vertices. How many connected components in your disconnected graph? Minimum edges to connect it?",
+   q2:"Network: 8 nodes, components {A,B,C}, {D,E}, {F,G,H}. Minimum cables to connect the full network? Where would you place them?",
+   q3:"Graph: vertices {1..6}, edges {1-2,2-3,3-4,4-5,5-6,2-5}. Find all cut vertices. Why are cut vertices important in infrastructure design? Give a real example.",
+   note:"Cut vertices are a genuine engineering concern — power grid designers, internet planners, and road engineers all try to eliminate them. Tech and business students connect this immediately to system reliability and single points of failure."},
+
+  {w:35,t:"Graph Theory",title:"Shortest path — least cost, least time",
+   rl:"Google Maps finds the shortest path. A courier finds the cheapest route. Shortest path means minimum total weight in a weighted graph.",
+   exp:"In a <strong>weighted graph</strong>, each edge has a weight (cost, distance, time). The <strong>shortest path</strong> minimises total weight — not necessarily fewest edges.<br><br>Strategy: try all paths systematically. Keep a running total for each path. Compare totals. For small graphs this is feasible by hand; for large graphs, Dijkstra's algorithm does it efficiently.",
+   ex:[
+     {s:"1",t:"Edges: A-B(4), A-C(2), B-D(5), C-D(1), D-E(2). Paths A→E:"},
+     {s:"2",t:"A→B→D→E: 4+5+2=11. A→C→D→E: 2+1+2=5. A→B→D←C? Not valid."},
+     {s:"3",t:"Shortest: A→C→D→E with total weight 5."},
+   ],
+   q1:"Weighted graph: A-B(4), A-C(2), B-D(5), C-D(1), C-E(3), D-E(2). Find shortest path from A to E by trying all paths.",
+   q2:"3 routes from warehouse to customer: Route 1: 25min, ₹80. Route 2: 40min, ₹50. Route 3: 30min, ₹65. Is there a single 'shortest path'? How do you decide? What additional information do you need?",
+   q3:"7 real locations in your city. Build a weighted graph using realistic travel times. Find the shortest path from one end to the other. If one road is closed, does the shortest path change? By how much?",
+   note:"Q2 has no single answer — this is deliberate. Route choice involves multiple criteria. Students must state their assumptions. Q3 with a real city map produces excellent engagement — design students often draw the most useful diagrams."},
+
+  {w:36,t:"Graph Theory",title:"Trees — graphs with no cycles",
+   rl:"A company org chart is a tree. A file folder structure is a tree. All are connected graphs with no cycles.",
+   exp:"A <strong>tree</strong> is a connected graph with no cycles. Key properties:<br><br>• A tree with n vertices has exactly n−1 edges.<br>• There is exactly one path between any two vertices.<br>• Removing any edge disconnects the tree.<br>• Adding any edge creates exactly one cycle.<br><br>Trees are the simplest connected graphs — minimal connectivity with no redundancy.",
+   ex:[
+     {s:"1",t:"7-vertex tree: 6 edges. Adding one more edge creates a cycle. Removing one edge disconnects it."},
+     {s:"2",t:"Proof n−1 edges: start with one vertex (0 edges). Each new vertex connects with exactly 1 edge. After n vertices: n−1 edges."},
+     {s:"3",t:"Org chart: CEO (root), Directors (children), Managers (grandchildren), Team Leads (leaves)."},
+   ],
+   q1:"Draw a tree with 7 vertices. How many edges? Prove by reasoning (not formula) that a tree with n vertices always has exactly n−1 edges.",
+   q2:"Org chart: 1 CEO, 2 Directors, 4 Managers (2 per Director), 8 Team Leads (2 per Manager). How many vertices and edges? What is the depth? Degree of each type?",
+   q3:"File system: root folder with 3 subfolders; each subfolder has 4 files and 2 more subfolders; each of those has 5 files. Total files and folders? If one more level with 3 files per leaf subfolder is added, how does it change? Express as a general formula.",
+   note:"The tree edge count (n−1) is one of the most useful results in Graph Theory. Students who prove it by reasoning (every new vertex adds exactly one edge) are doing induction informally. The file system in Q3 is a real tree students interact with daily."},
+
+  {w:37,t:"Graph Theory",title:"Spanning trees — connecting everything with minimum edges",
+   rl:"A telecom company must connect 6 towns with fibre cable — minimum total cable length. The spanning tree gives the answer.",
+   exp:"A <strong>spanning tree</strong> of a connected graph is a subgraph that includes all vertices, is connected, and has no cycles — a tree that 'spans' the whole graph.<br><br>The <strong>minimum spanning tree</strong> (MST) is the spanning tree with minimum total edge weight. Strategy (Kruskal's approach): sort all edges by weight, add the cheapest edge that doesn't create a cycle, repeat until all vertices are connected.",
+   ex:[
+     {s:"1",t:"Graph: A-B(3),A-C(5),B-C(2),B-D(4),C-D(1). Sort: C-D(1),B-C(2),A-B(3),B-D(4),A-C(5)"},
+     {s:"2",t:"Add C-D(1): no cycle ✓. Add B-C(2): no cycle ✓. Add A-B(3): no cycle ✓. All vertices connected."},
+     {s:"3",t:"MST: {C-D,B-C,A-B}. Total weight: 1+2+3=6. B-D and A-C not needed."},
+   ],
+   q1:"Find a spanning tree of: {A,B,C,D,E}, edges {A-B(3),A-C(5),B-C(2),B-D(4),C-D(1),C-E(6),D-E(3)}. What is the total weight? Is it minimum? Try another spanning tree.",
+   q2:"Connect 5 offices with cables (₹ thousands): HQ-A(10),HQ-B(15),HQ-C(8),A-B(5),A-C(12),B-C(7),B-D(9),C-D(11). Find the minimum spanning tree. Which connections do you install?",
+   q3:"8 villages must connect to a water source. Draw a weighted graph with realistic distances. Find the MST using Kruskal's approach. If one connection doubles in price, does the MST change?",
+   note:"Kruskal's algorithm (sort and add without creating cycles) is intuitive enough for students to discover themselves. Don't name it — present it as a strategy and see who finds it. The 'what if one edge doubles' question reveals whether students understand the structure."},
+
+  {w:38,t:"Graph Theory",title:"Eulerian and Hamiltonian paths",
+   rl:"Eulerian: cross every edge once (postman problem). Hamiltonian: visit every vertex once (salesman problem). Same graph, different questions, very different difficulty.",
+   exp:"<strong>Eulerian circuit:</strong> a closed walk that uses every edge exactly once. Exists if and only if every vertex has even degree (Euler's Theorem, 1736).<br><strong>Eulerian path:</strong> an open walk using every edge exactly once. Exists if and only if exactly 0 or 2 vertices have odd degree.<br><br><strong>Hamiltonian path/cycle:</strong> visits every vertex exactly once. No simple condition known — this is one of the great open problems in mathematics.",
+   ex:[
+     {s:"1",t:"Graph with all even degrees → Eulerian circuit exists. Start anywhere, traverse every edge, return to start."},
+     {s:"2",t:"Graph with exactly 2 odd-degree vertices → Eulerian path exists. Start at one odd vertex, end at the other."},
+     {s:"3",t:"4 odd-degree vertices → neither Eulerian path nor circuit. Must repeat at least some edges."},
+   ],
+   q1:"Does an Eulerian path or circuit exist for: (a) all vertices even degree, (b) exactly 2 odd-degree vertices, (c) 4 odd-degree vertices? State the rule used.",
+   q2:"City inspector must walk every street exactly once. 6 intersections with degrees: 4,4,3,3,2,2. Does an Eulerian path exist? Where start and end? If not, minimum streets to repeat?",
+   q3:"Königsberg: 4 land masses, 7 bridges. Degrees: North=3, South=3, Island1=5, Island2=3. (a) Does an Eulerian circuit exist? Prove using degrees. (b) Minimum bridges to add for a circuit. (c) Is finding a Hamiltonian path easier or harder?",
+   note:"The Königsberg bridge problem invented Graph Theory (Euler, 1736) — tell students this in the closing 2 minutes. The contrast between Eulerian (easy to check) and Hamiltonian (still an open problem in general) is one of the great lessons in theoretical computer science."},
+
+  {w:39,t:"Graph Theory",title:"Directed graphs — one-way streets and dependencies",
+   rl:"A one-way road network. A software module dependency. Twitter follows (A follows B ≠ B follows A). Direction changes everything.",
+   exp:"A <strong>directed graph</strong> (digraph) has edges with direction — each edge goes from one vertex to another, not both ways. The <strong>in-degree</strong> of a vertex is the number of edges pointing in; the <strong>out-degree</strong> is the number pointing out.<br><br>Directed graphs model any asymmetric relationship — web page links, course prerequisites, financial flows, social media follows.",
+   ex:[
+     {s:"1",t:"Vertices: A,B,C,D,E. Directed edges: A→B, B→C, C→A, A→D, D→E."},
+     {s:"2",t:"In-degrees: A=1(from C), B=1(from A), C=1(from B), D=1(from A), E=1(from D)"},
+     {s:"3",t:"Out-degrees: A=2(to B,D), B=1(to C), C=1(to A), D=1(to E), E=0"},
+   ],
+   q1:"Directed graph: A→B, B→C, C→A, A→D, D→E. Find all directed paths from A to E. What is the in-degree and out-degree of each vertex?",
+   q2:"Software: UI, Auth, Database, API, Cache, Logger. Dependencies: UI→API, API→Auth, API→Database, Database→Cache, API→Logger, Auth→Database. Draw the directed graph. Which has no dependencies (in-degree 0)? Which is depended on most (highest in-degree)?",
+   q3:"Find the topological ordering for Q2's software project — the order modules must be built. Now add Database→API — what problem does this create? What does a cycle mean in a dependency graph?",
+   note:"Topological ordering is fundamental in software engineering. A cycle (circular dependency) is a real software bug. Coding students will have encountered this. Q3's added edge creates exactly this problem."},
+
+  {w:40,t:"Graph Theory",title:"Weighted graphs and network flow",
+   rl:"A water pipe network — each pipe has maximum flow. How much water can flow from source to destination? Maximum flow is a real engineering problem.",
+   exp:"In a <strong>flow network</strong>, each directed edge has a <strong>capacity</strong> (maximum flow allowed). The goal is to find the <strong>maximum flow</strong> from source to sink, subject to: flow on each edge ≤ capacity, and flow in = flow out at every intermediate vertex.<br><br><strong>Max-Flow Min-Cut Theorem:</strong> The maximum flow equals the capacity of the minimum cut (smallest set of edges whose removal disconnects source from sink).",
+   ex:[
+     {s:"1",t:"Simple network: S→A(5), S→B(3), A→T(4), B→T(4), A→B(2)"},
+     {s:"2",t:"Trial: S→A: 4, S→B: 3. A→T: 4, A→B: 0. B→T: 3. Total flow at T: 4+3=7"},
+     {s:"3",t:"Max flow = min cut = 7. Cut edges: {S→A, S→B} with capacities 5+3=8 — try other cuts."},
+   ],
+   q1:"Network: S-A(10), S-B(8), A-C(5), A-T(7), B-C(6), B-T(4), C-T(9). Find maximum flow from S to T by trial and reasoning. Show flow on each edge.",
+   q2:"Factory→Market through 3 cities. Capacities (trucks/hour): Factory-C1(50), Factory-C2(40), C1-C3(30), C2-C3(35), C1-Market(25), C2-Market(20), C3-Market(45). Maximum throughput? Where is the bottleneck?",
+   q3:"Find the minimum cut in Q2's network. Verify that its capacity equals the maximum flow. What does this mean for infrastructure planning — which edges should be upgraded first?",
+   note:"The Max-Flow Min-Cut theorem is one of the great results in combinatorics. Students don't need the formal proof — they need to verify it on a small example. The infrastructure planning question connects directly to real decisions: upgrade the minimum cut edges for maximum gain."},
+
+  {w:41,t:"Graph Theory",title:"Graph colouring — avoiding conflicts",
+   rl:"Exam timetabling: no two exams with shared students can be at the same time. Map colouring: no two adjacent countries share a colour. Colouring is about conflict avoidance.",
+   exp:"A <strong>graph colouring</strong> assigns a colour to each vertex so that no two adjacent vertices share the same colour. The minimum number of colours needed is the <strong>chromatic number</strong> χ(G).<br><br>Colouring models any conflict-avoidance problem: exam timetabling (subjects = vertices, conflicts = edges, colours = time slots), frequency assignment (towers = vertices, interference = edges, colours = frequencies).",
+   ex:[
+     {s:"1",t:"Triangle (3 vertices, all connected): χ = 3 — no two adjacent vertices can share a colour."},
+     {s:"2",t:"Square (4 vertices in a cycle): χ = 2 — colour alternately."},
+     {s:"3",t:"Pentagon (5-cycle): χ = 3 — odd cycle always needs 3 colours."},
+   ],
+   q1:"Colour this graph with minimum colours: {A,B,C,D,E}, edges {A-B,B-C,C-D,D-A,A-C}. What is the chromatic number?",
+   q2:"6 subjects with shared students: Maths-Physics, Maths-Chemistry, Physics-Biology, Chemistry-Biology, Biology-CS, CS-Maths. Draw the conflict graph. Minimum time slots needed? Show the assignment.",
+   q3:"8 mobile towers conflict if within 50km of each other. Given pairwise distances, determine conflicts, draw the conflict graph, find minimum frequencies needed. If only 3 frequencies allowed, maximum towers without interference?",
+   note:"The Four Colour Theorem (every planar map needs at most 4 colours, proved 1976 with computer assistance) is one of the most famous results in mathematics. Mention it in the closing 2 minutes."},
+
+  {w:42,t:"Graph Theory",title:"Graphs and matrices — the adjacency matrix",
+   rl:"A social network of 5 people. Draw the graph, write its adjacency matrix, multiply it by itself — and discover what the result tells you about paths of length 2.",
+   exp:"The <strong>adjacency matrix</strong> A of a graph with n vertices is an n×n matrix where A[i][j] = 1 if there is an edge from i to j, and 0 otherwise.<br><br>For undirected graphs, A is symmetric. The matrix A² has entry [i][j] equal to the number of walks of length 2 from i to j. More generally, Aⁿ[i][j] counts walks of length n — connecting Phase 1 (Matrices) directly to Graph Theory.",
+   ex:[
+     {s:"1",t:"Graph: {1-2,2-3,3-1}. A = [[0,1,1],[1,0,1],[1,1,0]]"},
+     {s:"2",t:"A²[1][1] = (0×0)+(1×1)+(1×1) = 2. This counts 2-step walks from 1 back to 1: 1→2→1 and 1→3→1."},
+     {s:"3",t:"A²[1][3] = (0×1)+(1×1)+(1×0) = 1. One 2-step walk from 1 to 3: 1→2→3."},
+   ],
+   q1:"Write the adjacency matrix A for: {1,2,3,4}, edges {1-2,2-3,3-4,4-1,1-3}. Verify A[i][j]=1 if edge exists. Is A symmetric? Why?",
+   q2:"Compute A² for Q1's matrix. What does entry A²[i][j] represent? Verify by counting manually: paths of length 2 from vertex 1 to vertex 3?",
+   q3:"For a directed graph, Aⁿ[i][j] = number of directed paths of length n from i to j. Use this to: (a) determine if a graph is connected by examining powers of A; (b) find paths of length 3 from node 1 to node 4 in Q1's graph. Connect this to Week 6's matrix multiplication — why does the rule give the right path count?",
+   note:"Week 42 closes Phase 3 and reconnects to Matrices from Phase 1. Aⁿ counting paths is one of the most beautiful ideas in the course. Students who remember Week 6's dot product rule will feel the connection clearly."},
+
+  {w:43,t:"Linear Algebra",title:"Vectors — direction and magnitude",
+   rl:"Wind speed has direction and strength — a vector. A force on a bridge. GPS displacement. Vectors are quantities with both how much and which way.",
+   exp:"A <strong>vector</strong> is a quantity with both magnitude (size) and direction. We represent it as an arrow on a grid or as a coordinate pair (x,y).<br><br>Scalars (like temperature or price) have only magnitude. Vectors (like velocity, force, or displacement) need direction too. The same speed in different directions produces completely different outcomes.",
+   ex:[
+     {s:"1",t:"Walking 5 km north: vector (0,5). Walking 3 km east: vector (3,0)."},
+     {s:"2",t:"Wind blowing 30 km/h northeast: roughly (21,21) — equal horizontal and vertical components."},
+     {s:"3",t:"Force of 100N at 45°: horizontal component ≈ 71N, vertical ≈ 71N (from a 45-45-90 triangle)."},
+   ],
+   q1:"Represent as vectors and draw on a grid: (a) walking 5km north, (b) wind blowing 30km/h east, (c) force of 100N at 45° from horizontal.",
+   q2:"Drone: starts at origin, moves 4km east then 3km north. Draw both vectors on grid paper. Where does the drone end up? What is the straight-line distance from start to finish?",
+   q3:"Three forces on a bridge joint: 500N east, 300N north, 400N at 45° northwest. Represent each as horizontal and vertical components. Find total force in each direction. Is the joint in equilibrium? If not, what single force would balance it?",
+   note:"Students should decompose the 45° force geometrically (using a 45-45-90 triangle drawn on paper) rather than using trigonometry formula. The equilibrium concept will return in Week 47 (systems of equations)."},
+
+  {w:44,t:"Linear Algebra",title:"Vector addition and scalar multiplication",
+   rl:"A drone's total displacement is the sum of all its movement vectors. Scaling a vector changes magnitude, not direction.",
+   exp:"<strong>Vector addition</strong> (head-to-tail): place the tail of the second vector at the head of the first. The resultant goes from the tail of the first to the head of the second. In coordinates: (a,b) + (c,d) = (a+c, b+d).<br><br><strong>Scalar multiplication:</strong> k(a,b) = (ka,kb). Scales the magnitude by |k|. If k < 0, the direction reverses.<br><br><strong>Vector subtraction:</strong> a − b = a + (−b). Add the negative (reversed) vector.",
+   ex:[
+     {s:"1",t:"u=(3,2), v=(−1,4). u+v = (3+(−1), 2+4) = (2,6). Draw head-to-tail."},
+     {s:"2",t:"3u = (9,6). Magnitude triples, direction unchanged."},
+     {s:"3",t:"u−v = u+(−v) = (3,2)+(1,−4) = (4,−2). Draw −v as v reversed."},
+   ],
+   q1:"u=(3,2), v=(−1,4). Compute: (a) u+v, (b) u−v, (c) 3u, (d) 2u−v. Draw each result and describe the geometric operation.",
+   q2:"Ship sails 10km east, then current pushes 4km northeast (45°). Decompose current into components. Find total displacement. If destination is 15km east and 3km north, what correction vector is needed?",
+   q3:"Designer scales a logo: original vectors v₁=(2,0), v₂=(0,3), v₃=(1,2). (a) Scale 2× horizontal, 1.5× vertical. (b) Uniform scale 3×. (c) Reflect horizontally (flip x). What matrix operation corresponds to each?",
+   note:"Q3 previews linear transformations (Week 50) without formalism. Design students engage strongly — they have intuition about scaling and reflection from design tools. The 'what matrix?' question is the bridge to next week."},
+
+  {w:45,t:"Linear Algebra",title:"Dot product — how aligned are two directions?",
+   rl:"A solar panel captures maximum energy when facing directly at the sun. The dot product measures alignment. Dot product = 0 means perpendicular.",
+   exp:"The <strong>dot product</strong> of vectors u=(a,b) and v=(c,d) is u·v = ac + bd.<br><br>Geometric meaning: u·v = |u| |v| cos(θ) where θ is the angle between them.<br>• u·v > 0: vectors point in similar directions<br>• u·v = 0: vectors are perpendicular<br>• u·v < 0: vectors point in opposite directions<br><br><strong>Cosine similarity</strong> = u·v / (|u||v|) — used in recommendation systems and AI.",
+   ex:[
+     {s:"1",t:"u=(3,4), v=(1,2). u·v = (3×1)+(4×2) = 3+8 = 11. Positive → similar directions."},
+     {s:"2",t:"u=(2,−1), v=(1,2). u·v = (2×1)+(−1×2) = 2−2 = 0. Perpendicular!"},
+     {s:"3",t:"Solar panel faces (1,0). Sun at (0.71,0.71). u·v = 0.71. Captures 71% of maximum energy."},
+   ],
+   q1:"Compute: (a) (3,4)·(1,2), (b) (2,−1)·(4,2), (c) (1,0)·(0,1). For each: are the vectors aligned, opposed, or perpendicular?",
+   q2:"Solar panel faces (1,0). Sunlight from (0.71,0.71). Compute dot product. Fraction of max energy captured? Now sun directly overhead (0,1). What happens?",
+   q3:"Customers A rates features (5,2,4), B rates (3,5,1). Compute dot product. Normalise each (divide by length). Compute dot product of normalised vectors (cosine similarity). What would dot product = 0 mean about their tastes?",
+   note:"Cosine similarity is used by recommendation systems, search engines, and AI. Coding and business students recognise it from ML contexts. This is one of the most directly applicable concepts in the course."},
+
+  {w:46,t:"Linear Algebra",title:"Linear combinations — mixing resources",
+   rl:"A factory makes two products using the same resources. Any feasible production plan is a linear combination of the two product vectors.",
+   exp:"A <strong>linear combination</strong> of vectors v₁ and v₂ is any vector of the form a·v₁ + b·v₂ where a,b are scalars.<br><br>Geometrically, linear combinations of two vectors (that aren't parallel) can reach any point in the plane. This is called the <strong>span</strong> of the vectors.<br><br>Linear combinations are how we decompose any vector into components — and how we understand what a set of vectors can collectively reach.",
+   ex:[
+     {s:"1",t:"Express (5,7) as linear combination of (1,2) and (3,1)."},
+     {s:"2",t:"Find a,b: a(1,2) + b(3,1) = (5,7) → a+3b=5 and 2a+b=7"},
+     {s:"3",t:"From eq2: b=7−2a. Substitute: a+3(7−2a)=5 → a+21−6a=5 → −5a=−16 → a=3.2, b=0.6"},
+   ],
+   q1:"Express (7,11) as a linear combination of (1,3) and (2,1). Find a and b such that a(1,3)+b(2,1)=(7,11). Show working.",
+   q2:"Canteen: Meal A uses 3 rice + 1 protein. Meal B uses 1 rice + 2 protein. Stock: 21 rice, 16 protein. Can the canteen make 5 of each? Find all combinations that exactly use all resources.",
+   q3:"Designer mixes Colour1=(255,100,0) and Colour2=(0,50,200) in RGB. Express target (127,75,100) as a linear combination. If impossible, find the closest achievable colour. What constraint makes exact mixing possible?",
+   note:"The colour mixing question is one of the most vivid applications of linear combinations for design students. The 'closest achievable colour' part is a preview of projection and least squares — deep ideas that students can reason about geometrically."},
+
+  {w:47,t:"Linear Algebra",title:"Systems of equations — two constraints, one solution",
+   rl:"A café sells coffee and tea. Total drinks: 80. Total revenue: ₹2400. Two constraints give two equations — and one unique answer.",
+   exp:"A <strong>system of linear equations</strong> can be written as Ax = b where A is the coefficient matrix, x is the vector of unknowns, and b is the constants vector.<br><br>Geometrically, each equation is a line (in 2D). The solution is the point where all lines intersect. One intersection → unique solution. No intersection (parallel) → no solution. Same line → infinite solutions.",
+   ex:[
+     {s:"1",t:"Coffee=₹35, Tea=₹25. Total drinks: c+t=80. Revenue: 35c+25t=2400"},
+     {s:"2",t:"From eq1: t=80−c. Substitute: 35c+25(80−c)=2400 → 35c+2000−25c=2400 → 10c=400 → c=40"},
+     {s:"3",t:"t=80−40=40. Verify: 40×35+40×25=1400+1000=2400 ✓"},
+   ],
+   q1:"Solve by substitution and graph: 2x+3y=12 and x−y=1. Where do the lines intersect? What does the intersection represent?",
+   q2:"Store: ₹150 and ₹250 products. 40 items sold, total ₹8000. How many of each? What happens if both were the same price?",
+   q3:"Three friends split ₹1800: Anu paid twice Bala. Charu paid ₹200 more than Bala. Set up the 3×3 system. Write in matrix form Ax=b. Solve by substitution. Verify using matrix multiplication.",
+   note:"Q3 is the bridge to row operations (Week 49). Solving by substitution first then verifying via the matrix form reinforces both methods and connects to Phase 1's matrix multiplication. This explicit callback is important."},
+
+  {w:48,t:"Linear Algebra",title:"When systems have no solution or infinite solutions",
+   rl:"Two suppliers with always-identical costs (infinite solutions — same line). Two contradictory contracts (no solution — parallel lines).",
+   exp:"Three cases for a linear system:<br><br><strong>Unique solution:</strong> lines intersect at exactly one point. det(A) ≠ 0.<br><strong>No solution:</strong> lines are parallel (same slope, different intercept). Inconsistent.<br><strong>Infinite solutions:</strong> lines are identical (same equation, different form). Dependent.<br><br>Algebraically detected by: det(A) = 0 and whether b satisfies a consistency condition.",
+   ex:[
+     {s:"1",t:"2x+y=4 and 4x+2y=8: second is 2× first → same line → infinite solutions"},
+     {s:"2",t:"x+y=3 and x+y=5: same slope, different intercept → parallel → no solution"},
+     {s:"3",t:"2x−y=1 and x+y=4: different slopes → unique solution at (5/3, 7/3)"},
+   ],
+   q1:"Graph and classify (unique/no/infinite): (a) 2x+y=4 and 4x+2y=8, (b) x+y=3 and x+y=5, (c) 2x−y=1 and x+y=4.",
+   q2:"Product A: 3 material, 2 labour. Product B: 6 material, 4 labour. Total material=18, labour=12. Set up the system. What does the solution tell you? What does it mean for the business?",
+   q3:"A startup has two revenue streams growing at the same rate — parallel lines. CEO claims they intersect in year 5. Explain mathematically why this is impossible. Write the condition on a new growth rate that guarantees a unique intersection. What does that intersection represent in business terms?",
+   note:"Q3 is a real business modelling problem. Parallel revenue lines mean constant gap — the CEO's claim is logically impossible. The condition for unique intersection (different slopes) connects algebraic condition (non-zero determinant from Week 9) to the geometric picture."},
+
+  {w:49,t:"Linear Algebra",title:"Solving systems using matrices — row operations",
+   rl:"Three products, three constraints — set up as a matrix and solve by systematically eliminating variables. This is Gaussian elimination.",
+   exp:"<strong>Gaussian elimination</strong> solves a system Ax=b by transforming the augmented matrix [A|b] using three row operations:<br><br>1. Swap two rows.<br>2. Multiply a row by a non-zero scalar.<br>3. Add a multiple of one row to another.<br><br>Goal: transform to upper triangular form (row echelon form), then back-substitute to find the solution.",
+   ex:[
+     {s:"1",t:"System: x+2y=5, 3x+4y=11. Augmented matrix: [[1,2|5],[3,4|11]]"},
+     {s:"2",t:"R2 → R2−3R1: [[1,2|5],[0,−2|−4]]. Now: −2y=−4 → y=2"},
+     {s:"3",t:"Back-substitute: x+2(2)=5 → x=1. Solution: (1,2). Verify: 1+4=5✓, 3+8=11✓"},
+   ],
+   q1:"Solve using row operations: x+2y=5 and 3x+4y=11. Write the augmented matrix, apply row operations, read off the solution. Verify by substitution.",
+   q2:"Supply chain: F1+F2+F3=100, 2F1+F2+3F3=180, F1+3F2+F3=150. Write the augmented matrix and solve using row operations. What does each row operation mean in the real scenario?",
+   q3:"Nutrition: Food A(10g protein,5g carbs,3g fat), B(4g protein,8g carbs,2g fat), C(6g protein,3g carbs,5g fat). Diet needs: 58g protein, 49g carbs, 33g fat. Set up augmented matrix. Solve using row operations. Is the solution practical (non-negative servings)?",
+   note:"Row operations are the most procedural week in the course — balance this by insisting on interpretation. After each operation: 'What does this mean in terms of the original constraints?' Q3's non-negative validity check is a real-world constraint that purely mathematical problems miss."},
+
+  {w:50,t:"Linear Algebra",title:"Linear transformations — what matrices do to shapes",
+   rl:"Image scaling, rotation, and reflection in design software are all matrix transformations. A matrix acts on a shape and produces a new shape.",
+   exp:"A <strong>linear transformation</strong> T maps every point (x,y) to a new point using a matrix M: T(x,y) = M × [[x],[y]].<br><br>Common 2×2 transformations:<br>Scale: [[sx,0],[0,sy]] — stretches x by sx, y by sy<br>Rotation by θ: [[cosθ,−sinθ],[sinθ,cosθ]]<br>Reflection across y-axis: [[−1,0],[0,1]]<br>Shear: [[1,k],[0,1]]",
+   ex:[
+     {s:"1",t:"Scale matrix [[2,0],[0,3]] applied to (1,2): result = (2×1, 3×2) = (2,6). x doubled, y tripled."},
+     {s:"2",t:"Reflection [[−1,0],[0,1]] applied to (3,4): result = (−3,4). x-coordinate flipped."},
+     {s:"3",t:"Rotation 90°: [[0,−1],[1,0]] applied to (1,0): result = (0,1). Point moves 90° anticlockwise."},
+   ],
+   q1:"Apply [[2,0],[0,3]] to the four corners of a unit square: (0,0),(1,0),(1,1),(0,1). Draw original and result. Describe the transformation.",
+   q2:"Apply these matrices to triangle vertices (1,0),(2,0),(1,2): (a) [[−1,0],[0,1]], (b) [[0,−1],[1,0]], (c) [[1,1],[0,1]]. Draw each result. Label what each transformation does.",
+   q3:"Two transformations on a logo: first scale 2× in x, then rotate 90° anticlockwise. Write each as a matrix. Compute the combined matrix (correct order). Apply to (3,2). Now reverse order (rotate first, then scale). Is the result the same? What does this tell you about transformation order?",
+   note:"Q3 connects back to Week 7 (non-commutativity of matrix multiplication). Design students will find this intuitively obvious — rotating then scaling a logo gives a different result from scaling then rotating. One of the most satisfying callback moments of the year."},
+
+  {w:51,t:"Linear Algebra",title:"All five topics — one real problem",
+   rl:"A logistics network: graph structure, matrix tracking, set-based filtering, logical routing decisions, and vector-based optimisation. All five tools in one problem.",
+   exp:"The five topics studied this year are not separate subjects — they are five lenses on the same underlying reality:<br><br>• <strong>Matrices:</strong> structured data and transformations<br>• <strong>Logic:</strong> precise conditions and decisions<br>• <strong>Set Theory:</strong> grouping and filtering<br>• <strong>Graph Theory:</strong> relationships and networks<br>• <strong>Linear Algebra:</strong> direction, magnitude, and optimisation<br><br>Real problems — in technology, business, and design — require all five simultaneously.",
+   ex:[
+     {s:"1",t:"Delivery network: depots and customers = graph. Inventory = matrix. Approved routes = set. Delivery condition = logical expression. Optimal route = vector minimisation."},
+     {s:"2",t:"To serve all customers: graph must be connected. Inventory must satisfy matrix constraints. Routes must pass the logical filter."},
+     {s:"3",t:"Each constraint maps to a tool. The tools constrain each other. The solution satisfies all simultaneously."},
+   ],
+   q1:"Delivery company: 4 depots, 6 customers. Draw the route graph. Write the adjacency matrix. List customers reachable from Depot 1 in at most 2 steps. Write the logical condition for a valid delivery route.",
+   q2:"Inventory matrix (depots × products). Using set operations: (a) products at ALL depots, (b) products at SOME but not all depots. Flag depots where stock < 10 units. Which of the five topics did you use?",
+   q3:"New route optimisation: each route has a cost vector (fuel, time, distance). Constraints: all customers served (graph), inventory satisfied (matrix), only approved routes (set), logical conditions on driver hours. Map each constraint to its mathematical tool. This is a real linear programme — describe the setup. Which tool is the most critical bottleneck?",
+   note:"Week 51 is the integration week. Do not try to formally solve Q3 — the goal is to see the structure. Run the sharing round with: 'Which topic did you find yourself using most naturally?'"},
+
+  {w:52,t:"Linear Algebra",title:"Your field through a mathematical lens",
+   rl:"Each student picks their domain — technology, business, or design — and finds a real problem that uses at least two of the five topics studied.",
+   exp:"Mathematics is a language for describing structure. Every domain has structure:<br><br><strong>Technology:</strong> networks (graphs), data (matrices), logic (conditionals), transformations (linear algebra)<br><strong>Business:</strong> customer segments (sets), supply chains (graphs), financial models (matrices), decision logic<br><strong>Design:</strong> visual transformations (linear algebra), colour mixing (vectors), spatial relationships (graphs), constraints (logic)<br><br>The skill is not solving every problem — it is seeing which tool fits which structure.",
+   ex:[
+     {s:"1",t:"Business problem: customer segmentation. Tools: Set Theory (segment definition), Logic (qualification criteria), Matrix (interaction data)."},
+     {s:"2",t:"Design problem: logo layout. Tools: Linear Algebra (transformations), Graph Theory (element relationships)."},
+     {s:"3",t:"Tech problem: network routing. Tools: Graph Theory (path finding), Matrices (adjacency), Logic (filtering)."},
+   ],
+   q1:"Choose a problem from your domain. Identify which two of the five topics are most relevant. Write a one-paragraph description of the problem and why these tools apply.",
+   q2:"Draw the mathematical model on paper. Define your sets, graph, matrix, logical conditions, or vectors explicitly. Label every component with a real-world meaning. The model need not be solved — it must be clearly structured.",
+   q3:"Present your model as if explaining to a student who just finished Week 30. What prerequisite knowledge do they need? What would they find hardest? Write one question to test their understanding — and answer it yourself.",
+   note:"Week 52 is the final class. The sharing round should be longer — 3 or 4 students share. Ask each presenter: 'What would break in your model if one assumption changed?' This tests whether they understand the model or just described it."},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('zsl_state') || '{}');
+// state.completed = Set of week indices (0-based) that are done
+// state.current = current week index
+if (!state.completed) state.completed = [];
+if (state.current === undefined) state.current = 0;
+
+function saveState() {
+  localStorage.setItem('zsl_state', JSON.stringify(state));
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function topicOf(w) { return w.t; }
+
+function topicColor(t) {
+  const map = {
+    'Matrices': '#2aaa84', 'Logic': '#7a72e0',
+    'Set Theory': '#d4900a', 'Graph Theory': '#d4502a', 'Linear Algebra': '#4a8ad4'
+  };
+  return map[t] || '#888';
+}
+
+function isCompleted(i) { return state.completed.includes(i); }
+
+function isUnlocked(i) {
+  if (i === 0) return true;
+  // Unlocked if prev week is completed OR it's already been visited/completed
+  return isCompleted(i - 1) || isCompleted(i);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────────
+function buildSidebar() {
+  const list = document.getElementById('week-list');
+  list.innerHTML = '';
+  let currentTopic = null;
+
+  WEEKS.forEach((w, i) => {
+    if (w.t !== currentTopic) {
+      currentTopic = w.t;
+      const tl = document.createElement('div');
+      tl.className = 'topic-section';
+      tl.innerHTML = `<div class="topic-label">
+        <span class="topic-dot" style="background:${topicColor(w.t)}"></span>
+        ${w.t}
+      </div>`;
+      list.appendChild(tl);
+    }
+    const locked = !isUnlocked(i);
+    const completed = isCompleted(i);
+    const active = i === state.current;
+
+    const el = document.createElement('div');
+    el.className = `week-item${active ? ' active' : ''}${locked ? ' locked' : ''}`;
+    el.dataset.index = i;
+    el.innerHTML = `
+      <span class="week-num">W${w.w}</span>
+      <span class="week-title">${w.title}</span>
+      <span class="week-status">${locked ? '🔒' : completed ? '✓' : ''}</span>
+    `;
+    if (!locked) el.onclick = () => goTo(i);
+    list.appendChild(el);
+  });
+
+  // Progress
+  const done = state.completed.length;
+  document.getElementById('prog-fill').style.width = `${(done/52)*100}%`;
+  document.getElementById('prog-label').textContent = `${done} / 52 weeks completed`;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function goTo(i) {
+  state.current = i;
+  saveState();
+  renderWeek(i);
+  buildSidebar();
+}
+
+function navigate(dir) {
+  const next = state.current + dir;
+  if (next < 0 || next > 51) return;
+  if (!isUnlocked(next)) return;
+  goTo(next);
+}
+
+function markComplete() {
+  const i = state.current;
+  if (!isCompleted(i)) {
+    state.completed.push(i);
+    saveState();
+  }
+  buildSidebar();
+  renderWeek(i);
+  // Auto-advance if next exists and not already on last
+  if (i < 51) {
+    setTimeout(() => goTo(i + 1), 600);
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderWeek(i) {
+  const w = WEEKS[i];
+  const tc = topicColor(w.t);
+  const completed = isCompleted(i);
+
+  // Topbar
+  document.getElementById('topbar-wk').textContent = `Week ${w.w}`;
+  document.getElementById('topbar-main-title').textContent = w.title;
+  const pill = document.getElementById('topic-pill');
+  pill.textContent = w.t;
+  pill.style.background = tc + '22';
+  pill.style.color = tc;
+  pill.style.border = `1px solid ${tc}44`;
+
+  document.getElementById('nav-pos').textContent = `Week ${w.w} of 52`;
+
+  const btnComplete = document.getElementById('btn-complete');
+  if (completed) {
+    btnComplete.textContent = '✓ Completed';
+    btnComplete.className = 'btn btn-completed';
+    btnComplete.disabled = true;
+  } else {
+    btnComplete.textContent = 'Mark Complete';
+    btnComplete.className = 'btn btn-complete';
+    btnComplete.disabled = false;
+  }
+
+  document.getElementById('btn-prev').disabled = i === 0;
+  document.getElementById('btn-next').disabled = i === 51 || !isUnlocked(i+1);
+
+  // Content
+  const exSteps = w.ex.map(e =>
+    `<div class="example-step"><span class="step-num">Step ${e.s}</span><span class="step-text">${e.t}</span></div>`
+  ).join('');
+
+  document.getElementById('content').innerHTML = `
+    ${completed ? `<div class="completed-banner">✓ &nbsp; This week has been marked as complete. You can always revisit and review.</div>` : ''}
+
+    <div class="rl-card">
+      <div class="rl-label">Real-life context</div>
+      <div class="rl-text">${w.rl}</div>
+    </div>
+
+    <div class="explanation-card">
+      <div class="section-label">Topic explanation</div>
+      <div class="explanation-text">${w.exp}</div>
+    </div>
+
+    <div class="example-card">
+      <div class="section-label" style="margin-bottom:12px">Worked example</div>
+      ${exSteps}
+    </div>
+
+    <div class="section-label" style="margin-bottom:12px">This week's questions — display on board</div>
+    <div class="questions-wrap">
+      <div class="q-card q1">
+        <div class="q-header">
+          <span class="q-badge">Q1</span>
+          <span class="q-title">Basic</span>
+        </div>
+        <div class="q-body">${w.q1}</div>
+      </div>
+      <div class="q-card q2">
+        <div class="q-header">
+          <span class="q-badge" style="background:var(--set);color:#f5d080;">Q2</span>
+          <span class="q-title">Medium</span>
+        </div>
+        <div class="q-body">${w.q2}</div>
+      </div>
+      <div class="q-card q3">
+        <div class="q-header">
+          <span class="q-badge" style="background:var(--graph);color:#f5b0a0;">Q3</span>
+          <span class="q-title">Hard</span>
+        </div>
+        <div class="q-body">${w.q3}</div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <div class="note-label">Facilitator note</div>
+      <div class="note-text">${w.note}</div>
+    </div>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildSidebar();
+renderWeek(state.current);
+</script>
+</body>
+</html>
